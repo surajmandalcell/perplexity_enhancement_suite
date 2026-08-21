@@ -20,6 +20,14 @@ export const manifest = {
   homepage_url:
     "https://github.com/surajmandalcell/perplexity_enhancement_suite",
 
+  /*
+   * Pins the extension ID. Without it Chrome derives the ID from wherever the
+   * unpacked folder happens to sit, so every "Load unpacked" produced a new
+   * identity and a new, empty storage area: settings, themes and plugin state
+   * all reset. This is the public half of a keypair and is safe to publish.
+   */
+  key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAo9T9jMNsUQTZwugFOMCwYecAVPV9+SMIGnYYDvzK8ySIFYRkjTCiHyD/Id9GJSKPLXXSi8sPGsrlSr7ElTclHn2OFrwkSDtEUOU3ZeOvqoeYCYXi++yQAm2wkd3HFp9QviSSgUl0n/fPeKepdKAAfND1HLCgvyRx7bwZyKPZLBOpMTF+V2IVThiWwGg2lIPwRtdLN75qbWWeAx+0FYe071hREuAvZJcQ51u8Rqaohc1XguG2K/y0uJ1TRgFQUA25SMoyIg6yXQ48JDyiaPVusu44//Hwo72D8zo9RCzxx/TNvGQuIeKeH3E6fkb3hD0ZLlcGuEeIJihhH9NL1g36WwIDAQAB",
+
   icons: {
     16: "public/img/logo-16.png",
     32: "public/img/logo-34.png",

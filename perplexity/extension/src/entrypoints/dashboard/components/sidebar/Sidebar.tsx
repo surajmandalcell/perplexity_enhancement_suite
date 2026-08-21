@@ -38,7 +38,7 @@ export default function Sidebar() {
                   "x:size-4 x:shrink-0",
                   isActive
                     ? "x:text-primary"
-                    : "x:text-[var(--dw-text-quaternary)]",
+                    : "x:text-[var(--dw-text-tertiary)]",
                 )}
               />
               <span className="x:truncate">{label}</span>
@@ -49,7 +49,7 @@ export default function Sidebar() {
 
       {/* Version and About are reference, not navigation. They sit out of the
           way rather than taking a row each in the list. */}
-      <div className="x:flex x:shrink-0 x:items-center x:gap-1.5 x:px-3 x:py-3 x:text-[11px] x:text-[var(--dw-text-quaternary)]">
+      <div className="x:flex x:shrink-0 x:items-center x:gap-1.5 x:px-3 x:py-3 x:text-[11px] x:text-[var(--dw-text-tertiary)]">
         <Version />
         <span aria-hidden>·</span>
         <NavLink

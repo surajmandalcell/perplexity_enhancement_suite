@@ -55,7 +55,7 @@ export default function DesktopPluginSections() {
           <section key={category} className="x:flex x:flex-col x:gap-2">
             {!hideSectionHeadings && (
               <div className="x:flex x:flex-col x:gap-0.5">
-                <H2 className="x:text-[10px]! x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-quaternary)] x:uppercase">
+                <H2 className="x:text-[10px]! x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-tertiary)] x:uppercase">
                   {categoryMeta.label || category}
                 </H2>
                 {!!categoryMeta.description && (

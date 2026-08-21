@@ -23,9 +23,14 @@ const tagVariants = cva(
     variants: {
       variant: {
         default: "x:bg-foreground/8 x:text-muted-foreground",
-        new: "x:bg-primary x:text-primary-foreground",
-        updated: "x:bg-success x:text-success-foreground",
-        experimental: "x:bg-caution x:text-caution-foreground",
+        // The palette's mid-tones carry white text at only 2.3:1 to 3.8:1, so
+        // each fill is darkened until white on it clears 4.5:1. Mixing keeps
+        // them tied to the tokens rather than forking a second set of colours.
+        new: "x:bg-[color-mix(in_oklab,var(--primary)_78%,black)] x:text-white",
+        updated:
+          "x:bg-[color-mix(in_oklab,var(--success)_58%,black)] x:text-white",
+        experimental:
+          "x:bg-[color-mix(in_oklab,var(--caution)_80%,black)] x:text-white",
         // Retired, not dangerous: a grey label reads as "do not build on this"
         // without competing with the plugin's own name beside it.
         deprecated: "x:bg-muted-foreground x:text-background",

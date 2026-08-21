@@ -17,7 +17,7 @@ export default function ReleaseNotes() {
 
   return (
     <section className="x:flex x:flex-col x:gap-2">
-      <h3 className="x:text-[10px] x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-quaternary)] x:uppercase">
+      <h3 className="x:text-[10px] x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-tertiary)] x:uppercase">
         Release notes
       </h3>
 

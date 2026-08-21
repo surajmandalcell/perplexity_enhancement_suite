@@ -12,7 +12,7 @@ export default function SettingsSection({
   return (
     <section className="x:flex x:flex-col x:gap-2">
       <div className="x:flex x:flex-col x:gap-0.5">
-        <h2 className="x:text-[10px] x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-quaternary)] x:uppercase">
+        <h2 className="x:text-[10px] x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-tertiary)] x:uppercase">
           {title}
         </h2>
         {description && (
