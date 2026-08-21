@@ -3,7 +3,7 @@ import { lazily } from "react-lazily";
 import {
   createMemoryRouter,
   Outlet,
-  redirect,
+  Navigate,
   type RouteObject,
 } from "react-router-dom";
 
@@ -67,8 +67,12 @@ const dashboardRoutes = [
             element: <Page title="Settings" page={SettingsPage} />,
           },
           {
+            // A loader here would leave the very first render waiting on a
+            // redirect, which is the state React Router wants a
+            // HydrateFallback for. Redirecting in the element instead means
+            // there is no pending work to fall back from.
             path: "",
-            loader: () => redirect("/plugins"),
+            element: <Navigate to="/plugins" replace />,
           },
         ],
       },
@@ -86,5 +90,10 @@ const dashboardRoutes = [
       },
     ],
     errorElement: <ErrorPage />,
+    // The index route redirects through a loader, so the first render happens
+    // with work still pending. Naming what to show for that frame is what
+    // React Router was asking for; declaring hydrationData instead would tell
+    // it the redirect had already run.
+    HydrateFallback: LoadingOverlay,
   },
 ] satisfies RouteObject[];

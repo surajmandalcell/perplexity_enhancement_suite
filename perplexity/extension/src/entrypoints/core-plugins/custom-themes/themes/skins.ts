@@ -14,7 +14,7 @@ export type SkinId =
   | "solarized"
   | "boysenberry";
 
-type SkinPalette = {
+export type SkinPalette = {
   /** --bg-base, the page ground. */
   ground: string;
   /** --bg-raised, cards and popovers. */
@@ -38,6 +38,8 @@ type SkinPalette = {
   /** Only set where the target app is meaningfully different from 16px. */
   baseFontSize?: string;
   composerRadius: string;
+  /** Composer ground, where it differs from a raised surface. */
+  composerBg?: string;
   composerShadow?: string;
   composerBackdrop?: string;
   userBubble: string;
@@ -51,7 +53,33 @@ type SkinPalette = {
   userCornerShape?: string;
   /** Space between turns. */
   turnGap: string;
+
+  /* ---- Structure. Shared by both schemes: layout does not change with the
+     lights, so a dark override never repeats any of this. ---- */
+
+  /** Sidebar measure. Perplexity ships 240px; most of these are narrower. */
+  sidebarWidth?: string;
+  /** Sidebar ground, where it differs from the underlay. */
+  sidebarBg?: string;
+  /** Rounding on a sidebar row. A pill reads very differently from a slab. */
+  navRadius?: string;
+  /** Answers set in a serif is the single most recognisable Claude trait. */
+  answerFamily?: "sans" | "serif";
+  /** Answer body size and leading, which set the whole reading rhythm. */
+  answerSize?: string;
+  answerLeading?: string;
+  /** Padding inside the composer shell. */
+  composerPadding?: string;
+  /** Ring around the composer, drawn as a shadow so it stays out of layout. */
+  composerRing?: string;
 };
+
+/**
+ * A dark variant overrides only what the lights change. Every structural
+ * field is inherited from the light palette, so a skin cannot drift into two
+ * different layouts.
+ */
+export type SkinDarkPalette = Partial<SkinPalette>;
 
 export type Skin = {
   id: SkinId;
@@ -65,6 +93,8 @@ export type Skin = {
    */
   scheme: "light" | "dark" | null;
   palette?: SkinPalette;
+  /** Colour overrides for dark. Structure is inherited from `palette`. */
+  darkPalette?: SkinDarkPalette;
   /** Structural traits that no token can express. */
   extraCss?: string;
 };
@@ -111,6 +141,19 @@ export const SKINS: Skin[] = [
       turnGap: "16px",
       userCornerShape: "superellipse(0.98)",
       userRadius: "22px",
+      sidebarWidth: "260px",
+      navRadius: "8px",
+      answerLeading: "1.75",
+      composerPadding: "16px 20px",
+    },
+    darkPalette: {
+      ground: "#212121",
+      raised: "#303030",
+      underlay: "#181818",
+      text: "#ececec",
+      accent: "#7ab7ff",
+      ink: "#ffffff",
+      userBubble: "rgb(255 255 255 / 0.08)",
     },
   },
   {
@@ -137,6 +180,20 @@ export const SKINS: Skin[] = [
       userMaxWidth: "85%",
       turnGap: "24px",
       userRadius: "12px",
+      sidebarWidth: "260px",
+      answerFamily: "serif",
+      answerLeading: "1.75",
+      composerPadding: "16px 20px",
+    },
+    darkPalette: {
+      ground: "#262624",
+      raised: "#30302e",
+      underlay: "#1f1e1c",
+      text: "#ece8e0",
+      accent: "#e0785a",
+      ink: "#ffffff",
+      userBubble: "rgb(255 255 255 / 0.06)",
+      composerShadow: "0 4px 24px rgb(0 0 0 / 0.35)",
     },
     // The serif is the signature. anthropic-serif is not redistributable, so
     // this lands on Georgia, which is what Claude's own stack falls back to.
@@ -162,7 +219,7 @@ export const SKINS: Skin[] = [
       accent: "#ca7d36",
       ink: "#272320",
       sans: "ui-sans-serif, system-ui, sans-serif",
-      mono: 'CascadiaCode, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      mono: "CascadiaCode, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
       column: "768px",
       composerRadius: "32px",
       composerShadow:
@@ -173,6 +230,21 @@ export const SKINS: Skin[] = [
       userMaxWidth: "576px",
       turnGap: "12px",
       userRadius: "16px",
+      sidebarWidth: "272px",
+      navRadius: "12px",
+      answerLeading: "1.7",
+      composerPadding: "14px 20px",
+    },
+    darkPalette: {
+      ground: "#221f1c",
+      raised: "#2c2620",
+      underlay: "#1a1714",
+      text: "#f2ece4",
+      accent: "#e0995e",
+      ink: "#ffffff",
+      userBubble: "#221f1c",
+      composerShadow:
+        "0 16px 24px 0 rgb(0 0 0 / 0.3), 0 16px 48px 0 rgb(202 125 54 / 0.15)",
     },
     // Copilot separates by inset slab rather than by dividers: the chat panel
     // is a rounded lighter surface floating inside the shell, with a gap.
@@ -211,6 +283,19 @@ export const SKINS: Skin[] = [
       userMaxWidth: "508px",
       turnGap: "24px",
       userRadius: "40px",
+      sidebarWidth: "280px",
+      navRadius: "999px",
+      composerPadding: "20px 28px",
+    },
+    darkPalette: {
+      ground: "#0e1116",
+      raised: "#1b1e26",
+      underlay: "#0a0c11",
+      text: "#e3e6eb",
+      accent: "#a8c7fa",
+      ink: "#ffffff",
+      userBubble: "#282c36",
+      composerShadow: "0 2px 10px -2px rgb(0 0 0 / 0.6)",
     },
   },
   {
@@ -238,6 +323,19 @@ export const SKINS: Skin[] = [
       turnGap: "44px",
       userRing: "0 0 0 1px rgb(0 0 0 / 0.06)",
       userRadius: "24px 24px 8px 24px",
+      sidebarWidth: "220px",
+      navRadius: "10px",
+      composerPadding: "10px 18px",
+      composerRing: "inset 0 0 0 1px rgb(0 0 0 / 0.06)",
+    },
+    darkPalette: {
+      ground: "#000000",
+      raised: "#111111",
+      underlay: "#080808",
+      text: "#e7e7e7",
+      accent: "#f2f2f2",
+      ink: "#ffffff",
+      userBubble: "#1a1a1a",
     },
   },
   {
@@ -266,6 +364,18 @@ export const SKINS: Skin[] = [
       userMaxWidth: "80%",
       turnGap: "24px",
       userRadius: "12px",
+      sidebarWidth: "224px",
+      composerPadding: "10px 14px",
+    },
+    darkPalette: {
+      ground: "#211d17",
+      raised: "#2b2620",
+      underlay: "#1a1712",
+      text: "#f0ece4",
+      ink: "#ffffff",
+      userBubble: "#332d24",
+      composerShadow:
+        "0 2px 4px 0 rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.5)",
     },
   },
   {
@@ -291,6 +401,21 @@ export const SKINS: Skin[] = [
       userMaxWidth: "80%",
       turnGap: "24px",
       userRadius: "16px",
+      sidebarWidth: "260px",
+      navRadius: "6px",
+      answerSize: "14px",
+      answerLeading: "1.6",
+      composerPadding: "10px 14px",
+      composerRing: "inset 0 0 0 1px rgb(15 17 21 / 0.1)",
+    },
+    darkPalette: {
+      ground: "#101115",
+      raised: "#191b20",
+      underlay: "#0a0b0e",
+      text: "#e8e9ec",
+      accent: "#5b83ff",
+      ink: "#ffffff",
+      userBubble: "rgb(255 255 255 / 0.06)",
     },
   },
   {
@@ -317,6 +442,19 @@ export const SKINS: Skin[] = [
       userMaxWidth: "100%",
       turnGap: "20px",
       userRadius: "0px",
+      sidebarWidth: "220px",
+      navRadius: "2px",
+      answerSize: "15px",
+      answerLeading: "1.7",
+      composerPadding: "8px 12px",
+      composerRing: "inset 0 0 0 1px rgb(88 110 117 / 0.15)",
+    },
+    darkPalette: {
+      ground: "#002b36",
+      raised: "#073642",
+      underlay: "#00252e",
+      text: "#839496",
+      ink: "#93a1a1",
     },
     // Terminals do not draw bubbles. The user's turn is marked with a caret
     // and a darker ink instead, which is the idiom and costs no chrome.
@@ -359,6 +497,20 @@ export const SKINS: Skin[] = [
       turnGap: "48px",
       userRadius: "12px",
       userRing: "0 0 0 1px #efbdeb",
+      sidebarWidth: "260px",
+      navRadius: "10px",
+      answerLeading: "1.7",
+      composerPadding: "14px 18px",
+      composerRing: "inset 0 0 0 1px #efbdeb",
+    },
+    darkPalette: {
+      ground: "#1e0f22",
+      raised: "#2b1630",
+      underlay: "#160b1a",
+      text: "#f3e0f5",
+      accent: "#ff5c9d",
+      ink: "#fbe8fb",
+      userBubble: "#341c3a",
     },
     extraCss: dedent`
       .max-w-threadContentWidth.mx-auto { background: #fdf7fd; }
@@ -408,7 +560,7 @@ function generatePaletteCss(p: SkinPalette): string {
     --pplx-mono: ${p.mono};
 
     --skin-composer-radius: ${p.composerRadius};
-    --skin-composer-bg: ${p.raised};
+    --skin-composer-bg: ${p.composerBg ?? p.raised};
     --skin-composer-shadow: ${p.composerShadow ?? "none"};
     --skin-composer-blur: ${p.composerBackdrop ?? "none"};
     --skin-user-bubble: ${p.userBubble};
@@ -418,6 +570,15 @@ function generatePaletteCss(p: SkinPalette): string {
     --skin-user-ring: ${p.userRing ?? "none"};
     --skin-user-corner-shape: ${p.userCornerShape ?? "round"};
     --skin-turn-gap: ${p.turnGap};
+    --skin-sidebar-width: ${p.sidebarWidth ?? "240px"};
+    --skin-sidebar-bg: ${p.sidebarBg ?? p.underlay};
+    --skin-nav-radius: ${p.navRadius ?? "8px"};
+    --skin-answer-family: ${p.answerFamily === "serif" ? "var(--skin-serif)" : "var(--pplx-sans)"};
+    --skin-answer-size: ${p.answerSize ?? "16px"};
+    --skin-answer-leading: ${p.answerLeading ?? "1.65"};
+    --skin-composer-padding: ${p.composerPadding ?? "12px 16px"};
+    --skin-composer-ring: ${p.composerRing ?? "none"};
+    --skin-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
     background: ${p.ground};
     color: ${p.text};
@@ -432,9 +593,19 @@ export function generateSkinCss(id: string): string {
 
   const scope = `body[data-cplx-skin="${skin.id}"]`;
 
+  // The extension owns html[data-color-scheme], and Perplexity reads it too,
+  // so keying the dark block off it keeps the skin in step with the page
+  // instead of pinning the page to whichever scheme the skin was drawn in.
+  const darkScope = `html[data-color-scheme="dark"] ${scope}`;
+
+  const dark = skin.darkPalette
+    ? { ...skin.palette, ...skin.darkPalette }
+    : null;
+
   return [
     skinBaseCss,
     `${scope} {\n${generatePaletteCss(skin.palette)}\n}`,
+    dark ? `${darkScope} {\n${generatePaletteCss(dark)}\n}` : "",
     skin.extraCss ? `${scope} {\n${skin.extraCss}\n}` : "",
   ]
     .filter(Boolean)

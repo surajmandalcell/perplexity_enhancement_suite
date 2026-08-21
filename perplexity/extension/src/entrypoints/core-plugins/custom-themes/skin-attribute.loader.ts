@@ -36,13 +36,17 @@ export default function () {
 
       document.body.setAttribute("data-cplx-skin", skinId);
 
-      // Every skin's palette is built for one scheme. Applied over the other
-      // one, the surfaces the skin does not touch stay the wrong colour, which
-      // looks like the skin is broken rather than like a mismatch.
-      const scheme = getSkin(skinId)?.scheme;
+      const skin = getSkin(skinId);
 
-      if (scheme != null) {
-        colorSchemeStore.getState().setColorScheme(scheme);
+      // A skin that ships both schemes follows the page instead of pinning it:
+      // its dark block is keyed off html[data-color-scheme], so switching
+      // Perplexity's own toggle switches the skin with it.
+      //
+      // A skin with only one palette still has to force it. Applied over the
+      // other scheme, every surface the skin does not name stays the wrong
+      // colour, which reads as a broken skin rather than a mismatch.
+      if (skin?.darkPalette == null && skin?.scheme != null) {
+        colorSchemeStore.getState().setColorScheme(skin.scheme);
       }
     },
   });

@@ -63,7 +63,39 @@ body[data-cplx-skin] {
   .grow.block > div > div:not([data-type]) {
     border-radius: var(--skin-composer-radius, 24px) !important;
     background: var(--skin-composer-bg, var(--skin-surface, #fff)) !important;
-    box-shadow: var(--skin-composer-shadow, none) !important;
+    box-shadow:
+      var(--skin-composer-ring, none),
+      var(--skin-composer-shadow, none) !important;
     backdrop-filter: var(--skin-composer-blur, none);
+    padding: var(--skin-composer-padding, 12px 16px);
+  }
+
+  /*
+   * Sidebar. Perplexity fixes it at 240px through a utility class, so the
+   * measure has to be forced on both the rail and the spacer that reserves
+   * room for it, or the column lands off-centre.
+   */
+  .w-sideBarWidth,
+  .group\/sidebar {
+    width: var(--skin-sidebar-width, 240px) !important;
+    background: var(--skin-sidebar-bg, transparent);
+  }
+
+  /* Sidebar rows. A pill and a slab are the difference between Gemini and
+     ChatGPT at a glance, and neither is a colour. */
+  .group\/sidebar a,
+  .group\/sidebar [role="button"] {
+    border-radius: var(--skin-nav-radius, 8px);
+  }
+
+  /*
+   * The answer's own type. Claude sets answers in a serif and nothing else
+   * does; leaving this to the page font loses the single most recognisable
+   * thing about that layout.
+   */
+  div[id*="markdown-content-"] {
+    font-family: var(--skin-answer-family, var(--pplx-sans));
+    font-size: var(--skin-answer-size, 16px);
+    line-height: var(--skin-answer-leading, 1.65);
   }
 }
