@@ -1,0 +1,65 @@
+name: Bug Report
+description: File a bug report
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Which version of the extension are you using?
+      placeholder: 2.x.x ("Latest" is not an acceptable answer)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Chrome version
+      description: Which Chrome version are you on? (Chrome only)
+      placeholder: e.g. Google Chrome 151
+    validations:
+      required: true
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is, screenshots/recordings will help speed up the resolution process
+    validations:
+      required: true
+  - type: checkboxes
+    id: bug-confirm
+    attributes:
+      label: Bug confirmation
+      description: Make sure this is not a native bug from Perplexity.ai
+      options:
+        - label: I am not able to reproduce the issue with the extension disabled
+          required: true
+        - label: I have re-installed the extension and the issue persists
+          required: true
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Steps to reproduce
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Go to '...'
+        2. Click on '....'
+        3. Scroll down to '....'
+        4. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen
+    validations:
+      required: true
+  - type: textarea
+    id: debug-logs
+    attributes:
+      label: Debug Logs
+      description: Include debug logs from the Settings Dashboard > Settings > Debug > Copy
+      render: json
+    validations:
+      required: false

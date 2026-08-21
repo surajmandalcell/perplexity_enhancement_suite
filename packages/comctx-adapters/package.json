@@ -1,0 +1,37 @@
+{
+  "name": "@comctx-adapters/core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "author": "pnd280",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "src/",
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "check-types": "tsc",
+    "dev": "pnpm run build --watch",
+    "fmt": "prettier --write '**/*.{ts}'",
+    "lint": "eslint ./src"
+  },
+  "dependencies": {
+    "comctx": "^1.7.5",
+    "tsup": "^8.5.1"
+  },
+  "devDependencies": {
+    "@complexity/eslint-config": "workspace:*",
+    "@complexity/typescript-config": "workspace:*",
+    "@types/chrome": "catalog:types",
+    "@types/node": "22.17.2",
+    "eslint": "catalog:lint",
+    "globals": "17.3.0",
+    "prettier": "catalog:lint",
+    "typescript": "catalog:types",
+    "typescript-eslint": "catalog:lint"
+  }
+}

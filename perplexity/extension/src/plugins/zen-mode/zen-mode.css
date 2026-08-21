@@ -1,0 +1,20 @@
+@reference "../../assets/index.css";
+
+body[data-cplx-zen-mode="true"] {
+  /* Sidebar */
+  .w-sideBarWidth:has(> .group\/sidebar) {
+    display: none;
+
+    & + [class^="erp"][style^="padding"]:not([data-erp="tab"] *) {
+      @apply x:pl-0!;
+    }
+  }
+
+  /* Related follow-ups section */
+  &[location="thread"]
+    [data-cplx-component="message-block"]:last-of-type
+    [data-cplx-component="message-block-footer"]
+    + .mt-md:has(> .border-subtlest.ring-subtlest.divide-subtlest) {
+    display: none;
+  }
+}

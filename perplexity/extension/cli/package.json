@@ -1,0 +1,26 @@
+{
+  "name": "pplx-ext-release-cli",
+  "license": "MPL-2.0",
+  "type": "module",
+  "scripts": {
+    "chrome:publish": "dotenvx run -f .env.chrome --quiet -- bun ./src/web-stores/chrome-publish.ts",
+    "create-github-release": "bun ./src/web-stores/create-github-release.ts"
+  },
+  "dependencies": {
+    "@dotenvx/dotenvx": "^1.74.1",
+    "chrome-webstore-upload": "^4.0.4",
+    "commander": "^14.0.3",
+    "inquirer": "^13.4.3",
+    "semver": "^7.8.4"
+  },
+  "devDependencies": {
+    "@complexity/cli-logger": "workspace:*",
+    "@complexity/eslint-config": "workspace:*",
+    "@complexity/typescript-config": "workspace:*",
+    "@types/node": "22.17.2",
+    "eslint": "catalog:lint",
+    "prettier": "catalog:lint",
+    "typescript": "catalog:types",
+    "typescript-eslint": "catalog:lint"
+  }
+}

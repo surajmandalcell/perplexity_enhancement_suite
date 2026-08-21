@@ -1,0 +1,8 @@
+[data-cplx-component="cplx-space-query-box"] {
+  &[data-cplx-force-writing-mode="true"] {
+    [data-cplx-component="query-box-cplx-right-toolbar-components-left-wrapper"]
+      ~ span:has(> button[data-testid="sources-switcher-button"]) {
+      display: none;
+    }
+  }
+}

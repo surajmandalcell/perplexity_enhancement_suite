@@ -1,0 +1,20 @@
+body {
+  --super-bg-color: 95% 0.042 285.6;
+  --super-color: 73.59% 0.141 285.6;
+  --dark-super-bg-color: 58.59% 0.127 285.6;
+  --dark-super-color: 83.59% 0.113 285.6;
+
+  --primary: oklch(73.59% 0.141 285.6);
+  --ring: oklch(73.59% 0.141 285.6);
+
+  caret-color: var(--primary);
+  --accent-fg-primary: var(--primary);
+}
+
+:root[data-color-scheme="dark"] body {
+  --primary: oklch(83.59% 0.113 285.6);
+  --ring: oklch(83.59% 0.113 285.6);
+
+  --super-bg-color: var(--dark-super-bg-color);
+  --super-color: var(--dark-super-color);
+}

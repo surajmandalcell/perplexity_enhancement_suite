@@ -1,0 +1,12 @@
+@import "./vars.css";
+@import "./scrollbar.css";
+@import "./typography.css";
+
+@reference "./index.css";
+
+body {
+  --font-sans: var(--pplx-sans);
+  --font-mono: var(--pplx-mono);
+
+  @apply x:font-sans;
+}

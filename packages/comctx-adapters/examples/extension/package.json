@@ -1,0 +1,31 @@
+{
+  "name": "@comctx-adapters/example-extension",
+  "version": "0.1.0",
+  "private": true,
+  "author": "pnd280",
+  "type": "module",
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --port=8811"
+  },
+  "dependencies": {
+    "@comctx-adapters/core": "workspace:*",
+    "comctx": "^1.7.5"
+  },
+  "devDependencies": {
+    "@complexity/eslint-config": "workspace:*",
+    "@complexity/typescript-config": "workspace:*",
+    "@crxjs/vite-plugin": "^2.7.0",
+    "@types/chrome": "catalog:types",
+    "@types/node": "22.17.2",
+    "eslint": "catalog:lint",
+    "globals": "17.3.0",
+    "prettier": "catalog:lint",
+    "typescript": "catalog:types",
+    "typescript-eslint": "catalog:lint",
+    "vite": "^7.3.5"
+  }
+}

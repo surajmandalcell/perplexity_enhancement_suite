@@ -1,0 +1,83 @@
+/**
+ * Darwin UI, light only.
+ *
+ * The panel is our own surface floating over Perplexity, so it keeps one
+ * appearance regardless of the host page's theme. Redefining the extension's
+ * existing token names here means every component already in the panel picks
+ * the palette up without being touched.
+ *
+ * Values are Darwin UI's own light-mode tokens, not approximations of them.
+ * @see https://darwin-ui.mandalsuraj.com
+ */
+[data-cplx-settings-overlay] {
+  /* Darwin's raw scale, kept under its own names for anything that wants the
+     source values rather than the mapped ones. */
+  --dw-bg-base: #ffffff;
+  --dw-bg-elevated: #f8f8f8;
+  --dw-bg-subtle: rgb(0 0 0 / 0.02);
+  --dw-border-subtle: rgb(0 0 0 / 0.05);
+  --dw-border-default: rgb(0 0 0 / 0.1);
+  --dw-border-strong: rgb(0 0 0 / 0.2);
+  --dw-text-primary: #000000;
+  --dw-text-secondary: rgb(0 0 0 / 0.8);
+  --dw-text-tertiary: rgb(0 0 0 / 0.56);
+  --dw-text-quaternary: rgb(0 0 0 / 0.4);
+  --dw-blue: #3b82f6;
+  --dw-green: #10b981;
+  --dw-orange: #f97316;
+  --dw-purple: #8b5cf6;
+  --dw-red: #ef4444;
+
+  /* A hairline drawn as a shadow ring rather than a border, so it never takes
+     part in layout. This is the detail that makes the surfaces read as macOS. */
+  --dw-shadow-card: 0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 8px rgb(0 0 0 / 0.05);
+  --dw-shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 16px -4px rgb(0 0 0 / 0.08);
+  --dw-shadow-overlay: 0 0 0 1px rgb(0 0 0 / 0.08), 0 20px 40px -10px rgb(0 0 0 / 0.1);
+  --dw-shadow-control: 0 1px 2px rgb(0 0 0 / 0.06);
+
+  /* SF Pro on macOS, which is what Darwin's macOS look is imitating, and it
+     costs no webfont request from inside a content script. */
+  --dw-font-sans:
+    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --dw-font-mono:
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* The extension's own token names, remapped. */
+  --background: var(--dw-bg-base);
+  --foreground: var(--dw-text-primary);
+  --foreground-subtle: var(--dw-border-subtle);
+
+  --card: var(--dw-bg-elevated);
+  --card-foreground: var(--dw-text-primary);
+
+  --popover: var(--dw-bg-base);
+  --popover-foreground: var(--dw-text-primary);
+
+  --primary: var(--dw-blue);
+  --primary-foreground: #ffffff;
+
+  --secondary: var(--dw-bg-elevated);
+  --secondary-foreground: var(--dw-text-secondary);
+
+  --muted: var(--dw-border-subtle);
+  --muted-foreground: var(--dw-text-tertiary);
+
+  --success: var(--dw-green);
+  --success-foreground: #ffffff;
+
+  --caution: var(--dw-red);
+  --caution-foreground: #ffffff;
+
+  --backdrop: #000000;
+
+  --border: var(--dw-border-default);
+  --input: var(--dw-border-default);
+  --ring: var(--dw-blue);
+
+  --radius: 0.75rem;
+
+  --font-sans: var(--dw-font-sans);
+  --font-mono: var(--dw-font-mono);
+
+  color-scheme: light;
+}

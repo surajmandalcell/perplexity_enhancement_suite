@@ -1,0 +1,30 @@
+{
+  "name": "@complexity/cli-logger",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/",
+    "src/"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "check-types": "tsc",
+    "dev": "pnpm run build --watch"
+  },
+  "devDependencies": {
+    "@complexity/typescript-config": "workspace:*",
+    "@types/node": "22.17.2",
+    "chalk": "5.6.2",
+    "globals": "17.3.0",
+    "tsup": "^8.5.1",
+    "typescript": "catalog:types"
+  },
+  "dependencies": {
+    "eslint": "catalog:lint"
+  }
+}

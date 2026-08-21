@@ -1,0 +1,167 @@
+@reference "../../../../../assets/index.css";
+@import "./darwin-tokens.css";
+
+[data-cplx-settings-overlay] {
+  --cplx-overlay-duration: 260ms;
+  /* Decelerating curve: quick to leave, soft to land. Reads as "snapped into
+     place" rather than "eased in", which is what a quick panel wants. */
+  --cplx-overlay-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  justify-content: flex-end;
+  font-family: var(--font-sans);
+
+  /*
+   * The panel needs its own type scale. Without this it inherits the host
+   * page's 16px body size, and every element that does not carry an explicit
+   * size renders a size larger than the design, which reads as loose spacing
+   * rather than as big text.
+   */
+  font-size: 13px;
+  line-height: 1.45;
+
+  /*
+   * The content script ships Tailwind utilities without preflight, on purpose:
+   * a global reset would wreck the host page. The panel is our own surface
+   * though, so it gets a reset scoped to itself. Without this, Perplexity's
+   * `a` and `button` rules bleed into every nav item.
+   */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /*
+   * The content script ships Tailwind without preflight, so headings and
+   * paragraphs keep the browser's default 1em margins. Inside a dense list
+   * that quietly doubled every row's height.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+[data-cplx-settings-overlay] .cplx-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+  background: rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(3px) saturate(120%);
+  opacity: 1;
+  transition: opacity var(--cplx-overlay-duration) ease-out;
+
+  /* Chrome-only, so the enter transition needs no JS: the element animates
+     from here on its first rendered frame. */
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+[data-cplx-settings-overlay] .cplx-overlay-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: min(860px, 100vw);
+  background: var(--dw-bg-base);
+  color: var(--dw-text-primary);
+  /* Ring plus drop, Darwin's surface treatment, mirrored to the left edge. */
+  box-shadow:
+    -1px 0 0 0 rgb(0 0 0 / 0.08),
+    -24px 0 60px -20px rgb(0 0 0 / 0.25);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--cplx-overlay-duration) var(--cplx-overlay-ease);
+  will-change: transform;
+
+  @starting-style {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+[data-cplx-settings-overlay] .cplx-overlay-close {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+[data-cplx-settings-overlay] .cplx-overlay-close:hover {
+  background: var(--foreground-subtle);
+  color: var(--foreground);
+}
+
+[data-cplx-settings-overlay][data-state="closed"] .cplx-overlay-backdrop {
+  opacity: 0;
+}
+
+[data-cplx-settings-overlay][data-state="closed"] .cplx-overlay-panel {
+  transform: translate3d(100%, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cplx-settings-overlay] .cplx-overlay-backdrop,
+  [data-cplx-settings-overlay] .cplx-overlay-panel {
+    transition-duration: 1ms;
+  }
+}

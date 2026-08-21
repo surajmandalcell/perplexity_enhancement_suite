@@ -1,0 +1,17 @@
+.DS_Store
+node_modules
+.turbo
+*.log
+dist
+dist-ssr
+*.local
+.env
+.cache
+server/dist
+public/dist
+TODO.md
+**/*.tsbuildinfo
+**/tsconfig.temp.json
+**/settings.local.json
+**/.pi/prompts.jsonl
+**/.pi/stashed-prompts.jsonl
