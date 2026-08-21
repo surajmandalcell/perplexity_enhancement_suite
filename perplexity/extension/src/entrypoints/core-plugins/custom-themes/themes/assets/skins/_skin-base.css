@@ -36,11 +36,21 @@ body[data-cplx-skin] {
   [data-cplx-component="message-block"]
     [data-cplx-component="message-query"]
     > * {
-    max-width: 78%;
+    max-width: var(--skin-user-max-width, 80%);
     background: var(--skin-user-bubble, transparent);
     border-radius: var(--skin-user-radius, 20px);
-    padding: 0.625rem 0.9rem;
+    padding: var(--skin-user-padding, 10px 16px);
     box-shadow: var(--skin-user-ring, none);
+    /* Chrome-only. ChatGPT's bubble is a squircle, not a plain arc, and the
+       difference is visible at a 22px radius. */
+    corner-shape: var(--skin-user-corner-shape, round);
+  }
+
+  /* Turn rhythm varies more than the bubbles do: 16px in ChatGPT, 48px in
+     t3.chat. Getting it wrong reads as the wrong app even when the colours
+     are right. */
+  [data-cplx-component="message-block"] + [data-cplx-component="message-block"] {
+    margin-top: var(--skin-turn-gap, 24px);
   }
 
   /* The assistant's turn stays flat and full width. */
