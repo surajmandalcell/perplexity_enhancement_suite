@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { type ButtonHTMLAttributes } from "react";
 
 const buttonVariants = cva(
-  "x:inline-flex x:items-center x:justify-center x:gap-1.5 x:rounded-[10px] x:font-sans x:text-[13px] x:font-medium x:whitespace-nowrap x:transition-[background-color,box-shadow,color,scale] x:duration-150 x:ease-out x:focus-visible:ring-2 x:focus-visible:ring-ring/60 x:focus-visible:outline-none x:active:scale-[0.97] x:disabled:pointer-events-none x:disabled:opacity-40",
+  "x:inline-flex x:items-center x:justify-center x:gap-1.5 x:rounded-md x:font-sans x:text-[13px] x:font-medium x:whitespace-nowrap x:transition-[background-color,box-shadow,color,scale] x:duration-150 x:ease-out x:focus-visible:ring-2 x:focus-visible:ring-ring/60 x:focus-visible:outline-none x:active:scale-[0.97] x:disabled:pointer-events-none x:disabled:opacity-40",
   {
     variants: {
       variant: {

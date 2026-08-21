@@ -47,7 +47,7 @@ export default function PluginsFilter() {
     <div className="x:flex x:flex-col x:gap-2">
       <WrapperComp open={open} onOpenChange={({ open }) => setOpen(open)}>
         <TriggerComp asChild>
-          <Button variant="ghost" className="x:py-2" size="icon">
+          <Button variant="outline" size="icon" aria-label="Filter plugins">
             <div className="x:relative x:flex x:items-center x:gap-2">
               <LuSettings2 />
               {activeFiltersCount > 0 && (
@@ -60,12 +60,12 @@ export default function PluginsFilter() {
         </TriggerComp>
         <ContentComp
           side="bottom"
-          className="x:flex x:w-[50vw] x:max-w-[550px] x:flex-col x:gap-2"
+          className="x:flex x:w-[min(28rem,80vw)] x:flex-col x:gap-3"
         >
-          <div className="x:flex x:items-center x:justify-between x:gap-10">
-            <div className="x:p-1 x:text-muted-foreground">
-              <TablerInfoCircle className="x:mr-1 x:inline-block" />
-              <span className="x:italic">
+          <div className="x:flex x:items-start x:justify-between x:gap-3">
+            <div className="x:flex x:items-start x:gap-1.5 x:text-[12px] x:text-muted-foreground">
+              <TablerInfoCircle className="x:mt-px x:size-3.5 x:shrink-0" />
+              <span>
                 Click once to include, twice to exclude, third time to clear
               </span>
             </div>

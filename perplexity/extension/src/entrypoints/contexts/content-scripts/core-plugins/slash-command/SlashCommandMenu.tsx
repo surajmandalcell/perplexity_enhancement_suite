@@ -42,7 +42,7 @@ export function SlashCommandMenu() {
           portal={false}
           className={cn(
             "custom-scrollbar",
-            "x:w-(--reference-width) x:overflow-x-hidden x:rounded-2xl x:border-[1.5px] x:border-border x:bg-secondary x:p-0 x:shadow-lg",
+            "x:w-(--reference-width) x:overflow-x-hidden x:rounded-lg x:border-[1.5px] x:border-border x:bg-secondary x:p-0 x:shadow-lg",
           )}
           onKeyDown={(e) => {
             if (e.key === Key.Escape) {

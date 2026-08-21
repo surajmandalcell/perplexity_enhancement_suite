@@ -33,15 +33,28 @@ export function onMessage(handlers: {
 }): void {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const handler = handlers[message.type as keyof typeof handlers];
-    if (handler != null) {
-      try {
-        sendResponse(handler(message, sender));
-      } catch (error) {
-        console.error("Error handling message:", error);
-        sendResponse(undefined);
+    if (handler == null) return false;
+
+    try {
+      const result = handler(message, sender);
+
+      // A promise cannot be structured-cloned, so an async handler has to
+      // hold the channel open and answer with what it resolves to.
+      if (result instanceof Promise) {
+        void result.then(sendResponse, (error: unknown) => {
+          console.error("Error handling message:", error);
+          sendResponse(undefined);
+        });
         return true;
       }
+
+      sendResponse(result);
+    } catch (error) {
+      console.error("Error handling message:", error);
+      sendResponse(undefined);
+      return true;
     }
+
     return false;
   });
 }

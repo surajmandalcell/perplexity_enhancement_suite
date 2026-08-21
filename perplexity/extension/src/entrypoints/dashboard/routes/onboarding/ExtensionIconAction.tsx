@@ -1,8 +1,3 @@
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { H1 } from "@/components/ui/typography";
 import useSettings from "@/entrypoints/hooks/useSettings";
 import {
@@ -10,19 +5,17 @@ import {
   settingsStorage,
 } from "@/entrypoints/services/features/extension-icon-action/settings";
 
+import TablerLayoutSidebarRight from "~icons/tabler/layout-sidebar-right";
+import TablerSearch from "~icons/tabler/search";
+
 export default function ExtensionIconAction() {
   return (
-    <div className="x:mx-auto x:flex x:flex-col x:items-center x:gap-4 x:px-2 x:md:gap-8 x:md:px-4">
-      <H1 className="x:text-center x:text-balance">Extension Icon Action</H1>
+    <div className="x:mx-auto x:flex x:flex-col x:items-center x:gap-5 x:px-2 x:md:px-4">
+      <H1 className="x:text-center x:text-balance">Extension icon</H1>
 
-      <HoverCard openDelay={0} closeDelay={0}>
-        <HoverCardTrigger>
-          <div className="x:w-full x:text-center x:underline x:decoration-dashed x:underline-offset-4">
-            Where do you want the extension icon to open?
-          </div>
-        </HoverCardTrigger>
-        <HoverCardContent></HoverCardContent>
-      </HoverCard>
+      <p className="x:text-center x:text-sm x:text-muted-foreground">
+        What should clicking the toolbar icon do?
+      </p>
 
       <ExtensionIconActionSelect />
     </div>
@@ -33,9 +26,7 @@ function ExtensionIconActionSelect() {
   const { settings: extensionIconAction, update } =
     useSettings(settingsStorage);
 
-  const selectedValue = extensionIconAction;
-
-  const handleOptionClick = (option: typeof extensionIconAction) => {
+  const choose = (option: typeof extensionIconAction) => {
     void update({
       updateFn() {
         return option;
@@ -44,76 +35,66 @@ function ExtensionIconActionSelect() {
   };
 
   return (
-    <div className="x:flex x:w-full x:flex-col x:gap-6 x:md:flex-row">
-      <div className="x:flex x:flex-1 x:flex-col x:items-center x:gap-4">
-        <h3 className="x:text-lg x:font-semibold x:text-card-foreground">
-          Settings Dashboard
-        </h3>
-        <button
-          className="x:block x:transition-all x:duration-200 x:hover:scale-[1.02]"
-          onClick={() => handleOptionClick("dashboard")}
-        >
-          <div
-            className={cn(
-              "x:mx-auto x:h-[300px] x:w-[400px] x:overflow-hidden x:rounded-xl x:border-2 x:transition-all x:duration-200",
-              selectedValue === "dashboard"
-                ? "x:border-primary"
-                : "x:border-border/50",
-            )}
-          >
-            <img
-              src="https://images2.imgbox.com/06/5a/2uZrfS5v_o.png"
-              alt="Settings Dashboard"
-              className="x:h-full x:w-full x:object-cover x:object-top-left x:shadow-lg"
-            />
-          </div>
-        </button>
-        <p className="x:max-w-[400px] x:text-center x:text-sm x:text-muted-foreground">
-          {OPTIONS_LABEL.dashboard}
-        </p>
-      </div>
-
-      <div className="x:flex x:flex-1 x:flex-col x:items-center x:gap-4">
-        <h3 className="x:text-lg x:font-semibold x:text-card-foreground">
-          Perplexity.ai
-        </h3>
-        <button
-          className="x:block x:transition-all x:duration-200 x:hover:scale-[1.02]"
-          onClick={() => handleOptionClick("perplexity")}
-        >
-          <div
-            className={cn(
-              "x:mx-auto x:h-[300px] x:w-[400px] x:overflow-hidden x:rounded-xl x:border-2 x:transition-all x:duration-200",
-              selectedValue === "perplexity"
-                ? "x:border-primary"
-                : "x:border-border/50",
-            )}
-          >
-            <img
-              src="https://images2.imgbox.com/c3/04/ITzyjssA_o.png"
-              alt="Perplexity.ai"
-              className="x:h-full x:w-full x:object-cover x:object-top-left x:shadow-lg"
-            />
-          </div>
-        </button>
-        <p className="x:max-w-[400px] x:text-center x:text-sm x:text-muted-foreground">
-          {OPTIONS_LABEL.perplexity}
-        </p>
-        {selectedValue === "perplexity" && (
-          <HoverCard
-            openDelay={0}
-            closeDelay={0}
-            positioning={{ placement: "right-start" }}
-          >
-            <HoverCardTrigger>
-              <p className="x:max-w-[400px] x:text-center x:text-sm x:text-muted-foreground x:underline x:decoration-dashed x:underline-offset-4">
-                How do I access the Settings Dashboard?
-              </p>
-            </HoverCardTrigger>
-            <HoverCardContent></HoverCardContent>
-          </HoverCard>
-        )}
-      </div>
+    <div className="x:flex x:w-full x:max-w-2xl x:flex-col x:gap-3 x:md:flex-row">
+      <Choice
+        icon={TablerLayoutSidebarRight}
+        title="Settings panel"
+        description={OPTIONS_LABEL.dashboard}
+        isSelected={extensionIconAction === "dashboard"}
+        onSelect={() => choose("dashboard")}
+      />
+      <Choice
+        icon={TablerSearch}
+        title="Perplexity"
+        description={OPTIONS_LABEL.perplexity}
+        isSelected={extensionIconAction === "perplexity"}
+        onSelect={() => choose("perplexity")}
+      />
     </div>
+  );
+}
+
+/**
+ * The old onboarding illustrated each option with a 400x300 screenshot pulled
+ * from an image host. They went stale the moment the interface moved, and a
+ * screen that decides what one button does never needed a photograph of it.
+ */
+function Choice({
+  icon: Icon,
+  title,
+  description,
+  isSelected,
+  onSelect,
+}: {
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  title: string;
+  description: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={onSelect}
+      className={cn(
+        "x:flex x:flex-1 x:flex-col x:items-start x:gap-2 x:rounded-lg x:p-4 x:text-left",
+        "x:transition-[background-color,box-shadow] x:duration-150",
+        isSelected
+          ? "x:bg-primary/6 x:shadow-[0_0_0_1.5px_var(--primary)]"
+          : "x:bg-card x:shadow-[var(--dw-shadow-card,0_0_0_1px_rgb(0_0_0/0.08))] x:hover:bg-secondary",
+      )}
+    >
+      <Icon
+        className={cn(
+          "x:size-5",
+          isSelected ? "x:text-primary" : "x:text-muted-foreground",
+        )}
+      />
+      <div className="x:text-sm x:font-medium">{title}</div>
+      <div className="x:text-[12px] x:leading-snug x:text-muted-foreground">
+        {description}
+      </div>
+    </button>
   );
 }

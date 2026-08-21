@@ -1,23 +1,23 @@
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import { Image } from "@/components/ui/image";
 import { Switch } from "@/components/ui/switch";
-import { InlineCode, Ul } from "@/components/ui/typography";
 import { registerSettingsUi } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugin-settings-uis/registry";
 import { useSettings } from "@/plugins/better-search-params/settings";
+
+const TEMPLATE =
+  "https://www.perplexity.ai/#?q=%s&model={model}&focus={focus}&space={spaceId}&incognito";
+
+const FOCUS_VALUES = [
+  { value: "web", note: "Default web search" },
+  { value: "writing", note: "No search, writing only" },
+  { value: "social", note: "Reddit, forums" },
+  { value: "scholar", note: "Academic papers" },
+  { value: "edgar", note: "Finance, SEC filings" },
+];
 
 function BetterSearchParamsPluginSettingsUi() {
   const { settings, update } = useSettings();
 
-  // const { data: languageModels, isLoading: isLoadingLanguageModels } = useQuery(
-  //   PplxLanguageModelsService.query,
-  // );
-
   return (
-    <div className="x:flex x:max-w-lg x:flex-col x:gap-4">
+    <div className="x:flex x:max-w-xl x:flex-col x:gap-5">
       <Switch
         textLabel="Enable"
         checked={settings.enabled}
@@ -30,105 +30,69 @@ function BetterSearchParamsPluginSettingsUi() {
         }}
       />
 
-      <div className="x:flex x:flex-col x:gap-4">
-        <div className="x:flex x:flex-col x:gap-2">
-          <div className="x:flex x:items-center x:gap-2">
-            <span className="x:text-sm x:text-muted-foreground">
-              Query format:
-            </span>
-            <HoverCard>
-              <HoverCardTrigger>
-                <div className="x:text-sm x:text-muted-foreground x:underline x:decoration-dashed x:underline-offset-4">
-                  (where do I use this?)
-                </div>
-              </HoverCardTrigger>
-              <HoverCardContent>
-                <div className="x:mx-auto x:w-full x:max-w-175">
-                  <Image
-                    src="https://images2.imgbox.com/a8/75/vfYWRB5p_o.png"
-                    alt="better-search-params"
-                    className="x:w-full"
-                  />
-                </div>
-              </HoverCardContent>
-            </HoverCard>
-          </div>
-          <InlineCode>
-            https://www.perplexity.ai/<mark>#</mark>?q=%s&model=
-            <mark>&#123;model&#125;</mark>
-            &focus=<mark>&#123;focus&#125;</mark>&space=
-            <mark>&#123;spaceId&#125;</mark>&<mark>incognito</mark>
-          </InlineCode>
-        </div>
+      <Field
+        label="Search engine URL"
+        hint="Add this as a custom search engine in Chrome, then every query from the address bar arrives with the settings you picked."
+      >
+        <code className="x:block x:overflow-x-auto x:rounded-md x:bg-[var(--dw-bg-subtle)] x:px-2.5 x:py-2 x:font-mono x:text-[11.5px] x:leading-relaxed x:whitespace-pre x:shadow-[0_0_0_1px_var(--dw-border-subtle)]">
+          {TEMPLATE}
+        </code>
+      </Field>
 
-        <Ul className="x:my-0">
-          <li>
-            <div>
-              <span>Available values for </span>
-              <InlineCode>&#123;focus&#125;</InlineCode>{" "}
-              <span>(separated by commas)</span>:
+      <Field
+        label="focus"
+        hint="One or more, separated by commas. Leave the parameter out to use whatever Perplexity defaults to."
+      >
+        <dl className="x:flex x:flex-col x:gap-1">
+          {FOCUS_VALUES.map(({ value, note }) => (
+            <div key={value} className="x:flex x:items-baseline x:gap-2">
+              <dt className="x:w-20 x:shrink-0 x:font-mono x:text-[11.5px]">
+                {value}
+              </dt>
+              <dd className="x:text-[12px] x:text-muted-foreground">{note}</dd>
             </div>
-            <InlineCode className="x:ml-1">writing</InlineCode>
-            <InlineCode className="x:ml-1">web</InlineCode>
-            <InlineCode className="x:ml-1">social</InlineCode>
-            <InlineCode className="x:ml-1">scholar</InlineCode>
-            <div className="x:inline-block x:space-x-1">
-              <InlineCode className="x:ml-1">edgar</InlineCode>
-              <span>(Finance)</span>
-            </div>
-          </li>
+          ))}
+        </dl>
+      </Field>
 
-          <HoverCard>
-            <HoverCardTrigger asChild>
-              <li className="x:w-fit x:cursor-pointer x:underline x:decoration-dashed x:underline-offset-4">
-                How to find <InlineCode>&#123;spaceId&#125;</InlineCode>?
-              </li>
-            </HoverCardTrigger>
-            <HoverCardContent className="x:flex x:flex-col x:gap-2">
-              <div>
-                Use the <InlineCode>Command Menu</InlineCode> plugin to find the
-                space ID.
-              </div>
-              <div className="x:mx-auto x:w-full x:max-w-175">
-                <Image
-                  src="https://images2.imgbox.com/6d/44/1P5GHUdG_o.png"
-                  alt="How to find spaceId?"
-                  className="x:w-full"
-                />
-              </div>
-            </HoverCardContent>
-          </HoverCard>
+      <Field
+        label="model"
+        hint="Model codes change as Perplexity ships them, so this reads the live list rather than shipping a stale copy."
+      >
+        <a
+          href="https://www.perplexity.ai/rest/models/config"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="x:font-mono x:text-[11.5px] x:text-primary x:underline x:underline-offset-2"
+        >
+          perplexity.ai/rest/models/config
+        </a>
+      </Field>
 
-          <li>
-            <span>Available values for </span>
-            <InlineCode>&#123;model&#125;</InlineCode>:
-            {/* {isLoadingLanguageModels && (
-              <TablerLoaderCircle className="x:ml-2 x:inline-block x:size-4 x:animate-spin x:text-muted-foreground" />
-            )}
-            {languageModels && (
-              <div className="x:mt-1 x:ml-8 x:flex x:flex-col x:gap-2">
-                {Object.values(languageModels)
-                  .flat()
-                  .filter((model) => !model.isMax && model.label !== "Auto")
-                  .map((model) => (
-                    <div key={model.code}>
-                      <span>{model.label}</span>
-                      <InlineCode className="x:ml-1">{model.code}</InlineCode>
-                    </div>
-                  ))}
-              </div>
-            )} */}
-            <a
-              className="x:ml-1 x:inline-block x:underline x:decoration-dashed x:underline-offset-4"
-              href="https://www.perplexity.ai/rest/models/config"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              https://www.perplexity.ai/rest/models/config
-            </a>
-          </li>
-        </Ul>
-      </div>
+      <Field
+        label="spaceId"
+        hint="Open the Command Menu plugin and search for the space. The ID is on the entry."
+      />
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="x:flex x:flex-col x:gap-1.5">
+      <div className="x:text-[12px] x:font-medium">{label}</div>
+      <p className="x:text-[12px] x:leading-snug x:text-muted-foreground">
+        {hint}
+      </p>
+      {children}
     </div>
   );
 }

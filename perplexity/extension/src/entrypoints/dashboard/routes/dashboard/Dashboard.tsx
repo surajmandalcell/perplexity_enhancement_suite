@@ -23,7 +23,10 @@ export function Dashboard() {
       {/* The panel owns the scroll, not the page: min-h-0 lets this flex child
           shrink so overflow lands here instead of on the host document. */}
       <main className="x:min-h-0 x:flex-1 x:overflow-y-auto">
-        <div className="x:mx-auto x:w-full x:max-w-[860px] x:py-5 x:pr-12 x:pl-5 x:max-md:pt-16">
+        {/* The close button floats at the panel's top right. Clearing it with
+            a right gutter left an empty column down the whole page, so the
+            clearance is at the top only and the sides stay even. */}
+        <div className="x:mx-auto x:w-full x:max-w-[860px] x:px-5 x:pt-11 x:pb-6 x:max-md:pt-16">
           {/* Keyed on the route so the entrance replays per navigation. */}
           <div key={location.pathname} className="cplx-route">
             <Suspense fallback={<LoadingOverlay />}>

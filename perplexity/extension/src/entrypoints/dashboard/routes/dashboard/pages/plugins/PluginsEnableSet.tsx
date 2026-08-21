@@ -111,7 +111,7 @@ export default function PluginsEnableSet() {
       onOpenChange={({ open }) => setOpen(open)}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" size="xs">
+        <Button variant="secondary" size="xs">
           Presets
         </Button>
       </DialogTrigger>

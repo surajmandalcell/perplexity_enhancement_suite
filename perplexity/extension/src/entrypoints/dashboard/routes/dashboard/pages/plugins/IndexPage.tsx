@@ -40,17 +40,20 @@ export default function IndexPage() {
           </p>
         </div>
         <div className="x:flex x:shrink-0 x:items-center x:gap-1.5">
-          <PluginsEnableSet />
           {/* The panel sits on top of the page it changes, so the reload the
-              note asks for is one click away rather than a trip to the tab. */}
+              note asks for is one click away rather than a trip to the tab.
+              It is a utility though, not a choice, so it stays quiet next to
+              Presets, which opens something. */}
           <Button
-            variant="outline"
+            variant="ghost"
             size="xs"
+            aria-label="Reload the page"
             onClick={() => window.location.reload()}
           >
             <TablerRefresh className="x:size-3.5" />
             Reload
           </Button>
+          <PluginsEnableSet />
         </div>
       </header>
 
@@ -59,7 +62,7 @@ export default function IndexPage() {
         <PluginsFilter />
       </div>
 
-      <CategoryChips counts={counts} total={allPluginIds.length} />
+      <CategoryChips counts={counts} />
 
       <PluginSections />
 

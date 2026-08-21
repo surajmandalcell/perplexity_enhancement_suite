@@ -7,8 +7,23 @@
      place" rather than "eased in", which is what a quick panel wants. */
   --cplx-overlay-ease: cubic-bezier(0.32, 0.72, 0, 1);
 
+  /*
+   * The panel keeps its own scale. Tailwind sizes here are `rem`, which
+   * resolve against the HOST document's root font size, and Chrome's page
+   * zoom scales whatever comes out of that. `--cplx-ui-zoom` is set from JS
+   * to divide both back out, times the user's own scale.
+   *
+   * The box is sized in inverse so that zooming it lands back on exactly the
+   * viewport; viewport units are not themselves affected by zoom.
+   */
+  --cplx-ui-zoom: 1;
+
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: calc(100vw / var(--cplx-ui-zoom));
+  height: calc(100dvh / var(--cplx-ui-zoom));
+  zoom: var(--cplx-ui-zoom);
   z-index: 2147483000;
   display: flex;
   justify-content: flex-end;
@@ -165,6 +180,22 @@
   }
 }
 
+/*
+ * Popovers, dialogs and selects raised from the panel land here. Being inside
+ * the overlay element is what gives them the tokens and the stacking context;
+ * the host itself must not intercept clicks meant for the panel behind it.
+ */
+[data-cplx-settings-overlay] .cplx-overlay-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+[data-cplx-settings-overlay] .cplx-overlay-portal > * {
+  pointer-events: auto;
+}
+
 [data-cplx-settings-overlay] .cplx-overlay-close {
   position: absolute;
   top: 0.75rem;
@@ -174,7 +205,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: 0.3125rem;
   color: var(--muted-foreground);
   cursor: pointer;
   transition:

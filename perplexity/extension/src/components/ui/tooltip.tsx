@@ -1,6 +1,7 @@
-import { Portal } from "@ark-ui/react/portal";
 import { Tooltip as ArkTooltip } from "@ark-ui/react/tooltip";
 import React, { type ComponentProps } from "react";
+
+import { Portal } from "@/components/ui/portal";
 
 export function TooltipRoot({ ...props }: ArkTooltip.RootProps) {
   return <ArkTooltip.Root unmountOnExit={false} lazyMount={true} {...props} />;
