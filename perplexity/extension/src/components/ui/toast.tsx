@@ -13,7 +13,9 @@ export function ToastViewport({
   return (
     <ToastPrimitives.Viewport
       className={cn(
-        "x:fixed x:top-0 x:left-1/2 x:z-100 x:flex x:max-h-screen x:w-screen x:-translate-x-1/2 x:flex-col-reverse x:items-center x:justify-end x:gap-5 x:p-4 x:md:right-0 x:md:left-[unset] x:md:w-auto x:md:max-w-[420px] x:md:translate-x-[unset]",
+        // Above the settings overlay (z 2147483000): a toast raised by an action in
+        // the panel was rendering behind the panel that raised it.
+        "x:fixed x:top-0 x:left-1/2 x:z-[2147483100] x:flex x:max-h-screen x:w-screen x:-translate-x-1/2 x:flex-col-reverse x:items-center x:justify-end x:gap-5 x:p-4 x:md:right-0 x:md:left-[unset] x:md:w-auto x:md:max-w-[420px] x:md:translate-x-[unset]",
         className,
       )}
       {...props}
