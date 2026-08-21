@@ -115,10 +115,10 @@ export class OverlayPage {
 
   /** Clicks a sidebar entry by its visible label, e.g. "Settings". */
   async navigateTo(label: string) {
-    // Nav rows carry a trailing count, so match the label at the start.
+    // About lives in the footer rather than the nav list.
     const link = this.page
-      .locator(`${OVERLAY} nav a`)
-      .filter({ hasText: new RegExp(`^\\s*${label}`, "i") })
+      .locator(`${OVERLAY} a[data-active]`)
+      .filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, "i") })
       .first();
 
     await link.click();
@@ -128,20 +128,15 @@ export class OverlayPage {
     await expect(link).toHaveAttribute("data-active", "true");
     await expect(this.page.locator(`${OVERLAY} main`)).toBeVisible();
 
-    // The active fill cross-fades, so the row being left still looks selected
-    // for a moment. Wait until exactly one row is filled.
+    // Content fades in on a keyed wrapper; wait for it to settle so
+    // screenshots do not catch it mid-rise.
     await expect
       .poll(() =>
-        this.page.evaluate(
-          (overlay) =>
-            [...document.querySelectorAll(`${overlay} nav a`)].filter(
-              (el) =>
-                getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)",
-            ).length,
-          OVERLAY,
-        ),
+        this.page
+          .locator(`${OVERLAY} .cplx-route`)
+          .evaluate((el) => getComputedStyle(el).opacity),
       )
-      .toBe(1);
+      .toBe("1");
   }
 
   get pluginCards() {
@@ -153,6 +148,15 @@ export class OverlayPage {
     return this.page.locator(
       `${OVERLAY} [data-scope="switch"][data-part="root"]`,
     );
+  }
+
+  /** Category filter chips on the plugins page. */
+  async filterByCategory(label: string) {
+    await this.page
+      .locator(`${OVERLAY} button[aria-pressed]`)
+      .filter({ hasText: new RegExp(`^\\s*${label}`, "i") })
+      .first()
+      .click();
   }
 
   async searchPlugins(term: string) {

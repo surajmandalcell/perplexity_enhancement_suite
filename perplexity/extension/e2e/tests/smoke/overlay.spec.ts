@@ -66,7 +66,7 @@ test.describe("Settings overlay", () => {
   test("reaches every sidebar route", async ({ overlay, page }) => {
     await overlay.open();
 
-    for (const label of ["Themes", "Release notes", "Settings", "About", "All plugins"]) {
+    for (const label of ["Themes", "Settings", "About", "Plugins"]) {
       await overlay.navigateTo(label);
       await expect(page.locator("[data-cplx-settings-overlay]")).toHaveAttribute(
         "data-state",
@@ -75,18 +75,18 @@ test.describe("Settings overlay", () => {
     }
   });
 
-  test("narrows to one category from the sidebar", async ({
+  test("narrows to one category from the filter chips", async ({
     overlay,
     page,
   }) => {
     await overlay.open();
 
     const total = await overlay.pluginCards.count();
-    await overlay.navigateTo("Thread");
+    await overlay.filterByCategory("Thread");
 
-    const shown = await overlay.pluginCards.count();
-    expect(shown).toBeGreaterThan(0);
-    expect(shown).toBeLessThan(total);
+    // Filtering is a React re-render, so poll rather than read once.
+    await expect.poll(() => overlay.pluginCards.count()).toBeLessThan(total);
+    expect(await overlay.pluginCards.count()).toBeGreaterThan(0);
 
     // A plugin can belong to several categories; it must still appear once.
     const names = await page
@@ -94,7 +94,7 @@ test.describe("Settings overlay", () => {
       .allInnerTexts();
     expect(new Set(names).size).toBe(names.length);
 
-    await overlay.navigateTo("All plugins");
+    await overlay.filterByCategory("All");
     await expect.poll(() => overlay.pluginCards.count()).toBe(total);
   });
 

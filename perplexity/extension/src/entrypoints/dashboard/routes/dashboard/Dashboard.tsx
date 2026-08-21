@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import LoadingOverlay from "@/components/LoadingOverlay";
 import DesktopSidebarWrapper from "@/entrypoints/dashboard/components/sidebar/DesktopWrapper";
@@ -9,6 +9,7 @@ import { useViewport } from "@/hooks/useViewport";
 
 export function Dashboard() {
   const { isMobile } = useViewport();
+  const location = useLocation();
   const SidebarWrapper = isMobile
     ? MobileSidebarWrapper
     : DesktopSidebarWrapper;
@@ -23,9 +24,12 @@ export function Dashboard() {
           shrink so overflow lands here instead of on the host document. */}
       <main className="x:min-h-0 x:flex-1 x:overflow-y-auto">
         <div className="x:mx-auto x:w-full x:max-w-[860px] x:py-5 x:pr-12 x:pl-5 x:max-md:pt-16">
-          <Suspense fallback={<LoadingOverlay />}>
-            <Outlet />
-          </Suspense>
+          {/* Keyed on the route so the entrance replays per navigation. */}
+          <div key={location.pathname} className="cplx-route">
+            <Suspense fallback={<LoadingOverlay />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </div>
       </main>
     </div>

@@ -1,33 +1,42 @@
 import { Outlet } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import CategoryChips from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/CategoryChips";
 import PluginSections from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugin-sections/PluginSections";
 import PluginsFilter from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugins-filter";
 import SearchInput from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/SearchInput";
-import { usePluginFilters } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/usePluginFilters";
+import { useFilteredPluginCategories } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/useFilteredPluginCategories";
+import { useFilteredPlugins } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/useFilteredPlugins";
 import PluginsEnableSet from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/PluginsEnableSet";
-import PluginDashboardMetaConsts from "@/entrypoints/services/plugins/dashboard-meta";
 
 import TablerRefresh from "~icons/tabler/refresh";
 
 export default function IndexPage() {
-  const { filters } = usePluginFilters();
+  // Counts describe what exists, not what survived the current filter, so the
+  // chips never shift under you while you use them.
+  const allPluginIds = useFilteredPlugins({
+    searchTerm: "",
+    selectedTags: [],
+    excludeTags: [],
+    categories: [],
+  });
+  const countsByCategory = useFilteredPluginCategories({
+    filteredPluginIds: allPluginIds,
+  });
 
-  // The sidebar navigates by category, so the heading follows it.
-  const category = filters.categories.length === 1 ? filters.categories[0] : undefined;
-  const categoryMeta = category
-    ? PluginDashboardMetaConsts.categories[category]
-    : undefined;
+  const counts = Object.fromEntries(
+    Object.entries(countsByCategory).map(([key, ids]) => [key, ids.length]),
+  );
 
   return (
-    <div className="x:flex x:size-full x:flex-col x:gap-4">
+    <div className="x:flex x:size-full x:flex-col x:gap-3.5">
       <header className="x:flex x:items-start x:justify-between x:gap-3">
         <div className="x:flex x:min-w-0 x:flex-col x:gap-0.5">
           <h2 className="x:text-[15px] x:font-semibold x:tracking-[-0.01em]">
-            {categoryMeta?.label ?? "All plugins"}
+            Plugins
           </h2>
           <p className="x:text-[12px] x:text-[var(--dw-text-tertiary)]">
-            {categoryMeta?.description ?? "Changes apply after a page reload."}
+            Changes apply after a page reload.
           </p>
         </div>
         <div className="x:flex x:shrink-0 x:items-center x:gap-1.5">
@@ -49,6 +58,8 @@ export default function IndexPage() {
         <SearchInput />
         <PluginsFilter />
       </div>
+
+      <CategoryChips counts={counts} total={allPluginIds.length} />
 
       <PluginSections />
 

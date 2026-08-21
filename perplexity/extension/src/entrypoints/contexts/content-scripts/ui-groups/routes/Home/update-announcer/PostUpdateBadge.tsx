@@ -42,7 +42,7 @@ export function PostUpdateBadge() {
       <div
         className="x:group x:fixed x:top-14 x:right-4"
         onClick={() => {
-          openSettingsOverlay("/release-notes");
+          openSettingsOverlay("/about");
           dismiss();
         }}
       >

@@ -24,16 +24,6 @@ const { Dashboard } = lazily(
   () => import("@/entrypoints/dashboard/routes/dashboard/Dashboard"),
 );
 
-const { IndexPage: ReleaseNotesPage } = lazily(
-  () =>
-    import("@/entrypoints/dashboard/routes/dashboard/pages/release-notes/IndexPage"),
-);
-
-const { FullScreenReleaseNotesPage } = lazily(
-  () =>
-    import("@/entrypoints/dashboard/routes/dashboard/pages/release-notes/FullScreenReleaseNotesPage"),
-);
-
 const { IndexPage: SettingsPage } = lazily(
   () =>
     import("@/entrypoints/dashboard/routes/dashboard/pages/settings/IndexPage"),
@@ -74,10 +64,6 @@ const dashboardRoutes = [
             children: ThemesPageRoutes,
           },
           {
-            path: "release-notes",
-            element: <Page title="Release Notes" page={ReleaseNotesPage} />,
-          },
-          {
             path: "about",
             element: <Page title="About" page={AboutPage} />,
           },
@@ -90,20 +76,6 @@ const dashboardRoutes = [
             loader: () => redirect("/plugins"),
           },
         ],
-      },
-      {
-        path: "fs-release-notes",
-        element: (
-          <Page title="Release Notes" page={FullScreenReleaseNotesPage} />
-        ),
-        loader: ({ request }) => {
-          const url = new URL(request.url);
-          const version = url.searchParams.get("version");
-
-          if (!version) return redirect("/");
-
-          return { version };
-        },
       },
       {
         path: "onboarding",
