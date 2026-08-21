@@ -15,3 +15,11 @@ export function getBuiltInThemeCss(themeId: Theme["id"]) {
 export async function getLocalThemeCss(themeId: Theme["id"]) {
   return (await LocalThemesService.Instance.get(themeId))?.css ?? "";
 }
+
+export async function getThemeConfig(themeId: Theme["id"]) {
+  const builtIn = BUILTIN_THEME_REGISTRY.find((theme) => theme.id === themeId);
+
+  if (builtIn) return builtIn.config;
+
+  return (await LocalThemesService.Instance.get(themeId))?.config;
+}

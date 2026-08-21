@@ -39,6 +39,8 @@ export function EditThemeProvider({ children, theme }: EditThemeProviderProps) {
     builtInAccentColor: theme.config.builtInAccentColor,
     accentColorSelection: theme.config.accentColorSelection,
     enhanceThreadTypography: theme.config.enhanceThreadTypography,
+    hiddenElements: theme.config.hiddenElements,
+    skinId: theme.config.skinId,
     customCss: theme.config.customCss,
   };
 

@@ -1,0 +1,49 @@
+/*
+ * Shared scaffolding for every skin.
+ *
+ * A skin restyles Perplexity itself, so it works on the page's own class
+ * names rather than the extension's. The one structural move that makes all
+ * of these read correctly is the same in every app the skins imitate: the
+ * user's message is a bubble, the assistant's answer is not. Perplexity
+ * renders neither as a bubble by default, so each skin opts in here.
+ *
+ * Perplexity's markup is generated. A selector going stale degrades to
+ * "that bit keeps its default look", never to a broken page.
+ */
+body[data-cplx-skin] {
+  /* Content column. Each skin sets --skin-col to its own measure. */
+  .max-w-threadContentWidth.mx-auto,
+  .bottom-safeAreaInsetBottom .max-w-threadContentWidth.mx-auto {
+    max-width: var(--skin-col, 768px) !important;
+  }
+
+  /* The user's turn becomes a bubble, right aligned. */
+  [data-cplx-component="message-block"] [data-cplx-component="message-query"] {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  [data-cplx-component="message-block"]
+    [data-cplx-component="message-query"]
+    > * {
+    max-width: 78%;
+    background: var(--skin-user-bubble, transparent);
+    border-radius: var(--skin-user-radius, 20px);
+    padding: 0.625rem 0.9rem;
+    box-shadow: var(--skin-user-ring, none);
+  }
+
+  /* The assistant's turn stays flat and full width. */
+  [data-cplx-component="message-block"] [data-cplx-component="answer"],
+  div[id*="markdown-content-"] {
+    background: transparent !important;
+  }
+
+  /* Composer shell. */
+  .grow.block > div > div:not([data-type]) {
+    border-radius: var(--skin-composer-radius, 24px) !important;
+    background: var(--skin-composer-bg, var(--skin-surface, #fff)) !important;
+    box-shadow: var(--skin-composer-shadow, none) !important;
+    backdrop-filter: var(--skin-composer-blur, none);
+  }
+}

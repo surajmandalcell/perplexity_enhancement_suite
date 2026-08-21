@@ -1,0 +1,36 @@
+/*
+ * Boysenberry, after t3.chat's default light theme.
+ * The only genuinely chromatic option in the set, for when grey is not the
+ * mood. Values read from t3.chat's tokens.
+ */
+body[data-cplx-skin="boysenberry"] {
+  --skin-col: 768px;
+  --skin-surface: #fdf7fd;
+  --skin-composer-radius: 20px;
+  --skin-composer-bg: #ffffff;
+  --skin-user-bubble: #faf3fb;
+  --skin-user-radius: 16px;
+  --skin-user-ring: 0 0 0 1px #efbdeb;
+
+  --pplx-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue",
+    Arial, sans-serif;
+  --pplx-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background: #f2e1f4;
+  color: #501854;
+
+  --primary: #e33f86;
+  --ring: #db2777;
+
+  .group\/sidebar {
+    background: #ead0ef;
+    color: #454554;
+  }
+
+  /* The conversation sits on its own lighter surface, which is what keeps the
+     pink page tone from swallowing the text. */
+  .max-w-threadContentWidth.mx-auto {
+    background: #fdf7fd;
+  }
+}

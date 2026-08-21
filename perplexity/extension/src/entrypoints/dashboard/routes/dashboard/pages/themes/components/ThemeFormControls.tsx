@@ -9,7 +9,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  MONO_FONTS,
+  UI_FONTS,
+} from "@/entrypoints/core-plugins/custom-themes/themes/fonts";
 import { ColorInput } from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/ColorInput";
+import { FontSelect } from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/FontSelect";
+import { HiddenElementsField } from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/HiddenElementsField";
+import { SkinPicker } from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/SkinPicker";
 import { useThemeFormContext } from "@/entrypoints/dashboard/routes/dashboard/pages/themes/context/ThemeFormContext";
 
 export function ThemeFormControls() {
@@ -37,6 +44,23 @@ export function ThemeFormControls() {
         )}
       </form.Field>
 
+      <form.Field name="skinId">
+        {(field) => (
+          <FieldSet>
+            <FieldLabel htmlFor={field.name}>Look</FieldLabel>
+            <SkinPicker
+              value={field.state.value ?? "none"}
+              disabled={isPending}
+              onChange={field.handleChange}
+            />
+            <FieldDescription>
+              Restyles Perplexity itself: colours, type, the width of the
+              conversation, and the shape of the composer.
+            </FieldDescription>
+          </FieldSet>
+        )}
+      </form.Field>
+
       <form.Field name="accentColor">
         {(field) => (
           <Field
@@ -51,7 +75,7 @@ export function ThemeFormControls() {
       </form.Field>
 
       <FieldSet>
-        <div className="x:flex x:items-center x:gap-4">
+        <div className="x:grid x:grid-cols-2 x:gap-3">
           <form.Field name="fonts.ui">
             {(field) => (
               <Field
@@ -59,15 +83,13 @@ export function ThemeFormControls() {
                   field.state.meta.isTouched && !field.state.meta.isValid
                 }
               >
-                <FieldLabel htmlFor={field.name}>UI Font</FieldLabel>
-                <Input
+                <FieldLabel htmlFor={field.name}>Interface font</FieldLabel>
+                <FontSelect
                   id={field.name}
-                  className="x:font-mono"
-                  placeholder="ui (e.g., Inter)"
+                  options={UI_FONTS}
                   value={field.state.value}
                   disabled={isPending}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
+                  onChange={field.handleChange}
                 />
               </Field>
             )}
@@ -80,24 +102,39 @@ export function ThemeFormControls() {
                   field.state.meta.isTouched && !field.state.meta.isValid
                 }
               >
-                <FieldLabel htmlFor={field.name}>Mono Font</FieldLabel>
-                <Input
+                <FieldLabel htmlFor={field.name}>Code font</FieldLabel>
+                <FontSelect
                   id={field.name}
-                  className="x:font-mono"
-                  placeholder="monospace (e.g., JetBrains Mono, Fira Code)"
+                  options={MONO_FONTS}
                   value={field.state.value}
                   disabled={isPending}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
+                  onChange={field.handleChange}
                 />
               </Field>
             )}
           </form.Field>
         </div>
         <FieldDescription>
-          Make sure entered fonts are installed on your system.
+          Only faces already on this machine are listed, so nothing has to be
+          downloaded.
         </FieldDescription>
       </FieldSet>
+
+      <form.Field name="hiddenElements">
+        {(field) => (
+          <FieldSet>
+            <FieldLabel htmlFor={field.name}>Hide page elements</FieldLabel>
+            <HiddenElementsField
+              value={field.state.value ?? []}
+              disabled={isPending}
+              onChange={field.handleChange}
+            />
+            <FieldDescription>
+              Applies wherever this theme is active.
+            </FieldDescription>
+          </FieldSet>
+        )}
+      </form.Field>
 
       <form.Field name="enhanceThreadTypography">
         {(field) => {

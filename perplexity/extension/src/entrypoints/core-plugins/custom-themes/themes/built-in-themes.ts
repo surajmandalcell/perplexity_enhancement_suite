@@ -22,6 +22,8 @@ export const BUILTIN_THEME_REGISTRY: (Theme & { id: BuiltInThemeId })[] = [
       accentColorSelection: "built-in",
       builtInAccentColor: "cplx-blue",
       enhanceThreadTypography: true,
+      hiddenElements: [],
+      skinId: "none",
     },
   },
   {
@@ -40,6 +42,8 @@ export const BUILTIN_THEME_REGISTRY: (Theme & { id: BuiltInThemeId })[] = [
       accentColorSelection: "built-in",
       builtInAccentColor: "cplx-shy-moment",
       enhanceThreadTypography: true,
+      hiddenElements: [],
+      skinId: "none",
     },
   },
 ];

@@ -1,0 +1,34 @@
+/*
+ * ChatGPT.
+ * Values read from chatgpt.com's own stylesheet (root-cb5b9v9a.css,
+ * selector `html,.light,.dark .light`), not approximated.
+ */
+body[data-cplx-skin="chatgpt"] {
+  --skin-col: 768px;
+  --skin-surface: #fcfcfc;
+  --skin-composer-radius: 28px;
+  --skin-composer-bg: #ffffff;
+  --skin-user-bubble: rgb(233 233 233 / 0.5);
+  --skin-user-radius: 24px;
+
+  --pplx-sans:
+    ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial,
+    sans-serif;
+  --pplx-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  background: #fcfcfc;
+  color: #0d0d0d;
+
+  /* ChatGPT separates with hairlines, never with elevation. */
+  --border-subtlest: rgb(0 0 0 / 0.05);
+
+  .group\/sidebar {
+    background: #fcfcfc;
+  }
+
+  .group\/sidebar a:hover,
+  .group\/sidebar button:hover {
+    background: #ececec;
+  }
+}

@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 import { isBuiltInColorValue } from "@/entrypoints/core-plugins/custom-themes/themes/built-in-colors";
+import { HIDEABLE_ELEMENTS } from "@/entrypoints/core-plugins/custom-themes/themes/hideable-elements";
+
+const HideableElementKeySchema = z.enum(
+  Object.keys(HIDEABLE_ELEMENTS) as [string, ...string[]],
+);
 
 export const ThemeFormSchema = z
   .object({
@@ -17,7 +22,11 @@ export const ThemeFormSchema = z
       ui: z.string(),
       mono: z.string(),
     }),
+    /** Whole-appearance preset applied under everything else. */
+    skinId: z.string().default("none"),
     enhanceThreadTypography: z.boolean(),
+    /** Page chrome switched off by this theme. */
+    hiddenElements: z.array(HideableElementKeySchema).default([]),
     customCss: z.string(),
   })
   .refine(

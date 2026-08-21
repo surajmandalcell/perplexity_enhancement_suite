@@ -8,6 +8,11 @@ import {
   cometColors,
   cplxColors,
 } from "@/entrypoints/core-plugins/custom-themes/themes/built-in-colors";
+import {
+  generateHiddenElementsCss,
+  type HideableElementKey,
+} from "@/entrypoints/core-plugins/custom-themes/themes/hideable-elements";
+import { generateSkinCss } from "@/entrypoints/core-plugins/custom-themes/themes/skins";
 import type {
   Theme,
   ThemeFormSchema,
@@ -20,7 +25,9 @@ export const initialThemeFormValues: ThemeFormValues = {
   accentColor: "",
   builtInAccentColor: "cplx-blue",
   accentColorSelection: "built-in",
+  skinId: "none",
   enhanceThreadTypography: false,
+  hiddenElements: [],
   customCss: "",
 };
 
@@ -32,6 +39,13 @@ export function generateThemeData(
 ): ThemeDataResult {
   const cssParts: string[] = [];
   let displayBannerColors: string[] = [];
+
+  // First, so an accent or a hand-written rule can still override it.
+  const skinCss = generateSkinCss(data.skinId ?? "none");
+
+  if (skinCss) {
+    cssParts.push(skinCss);
+  }
 
   let accentPalette: ColorPaletteForAccent | undefined;
 
@@ -71,6 +85,15 @@ export function generateThemeData(
     cssParts.push(vibrantBaseCss);
   }
 
+  const hidden = generateHiddenElementsCss(
+    (data.hiddenElements ?? []) as HideableElementKey[],
+  );
+
+  if (hidden) {
+    cssParts.push(hidden);
+  }
+
+  // Last, so a hand-written rule can always win.
   if (data.customCss) {
     cssParts.push(data.customCss);
   }
