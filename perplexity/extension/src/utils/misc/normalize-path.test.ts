@@ -1,4 +1,5 @@
 import * as path from "path";
+
 import { describe, expect, it } from "vitest";
 
 import { normalizePath } from "@/utils/misc/normalize-path";

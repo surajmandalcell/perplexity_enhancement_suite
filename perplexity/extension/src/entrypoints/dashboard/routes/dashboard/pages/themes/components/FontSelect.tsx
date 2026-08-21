@@ -34,6 +34,7 @@ export function FontSelect({
         id={id}
         disabled={disabled}
         value={isCustom ? CUSTOM : value}
+        className="x:h-8 x:w-full x:cursor-pointer x:rounded-[10px] x:bg-card x:px-2.5 x:text-[13px] x:shadow-[0_0_0_1px_rgb(0_0_0/0.08)]"
         onChange={(e) => {
           if (e.target.value === CUSTOM) {
             setIsCustom(true);
@@ -43,7 +44,6 @@ export function FontSelect({
           setIsCustom(false);
           onChange(e.target.value);
         }}
-        className="x:h-8 x:w-full x:cursor-pointer x:rounded-[10px] x:bg-card x:px-2.5 x:text-[13px] x:shadow-[0_0_0_1px_rgb(0_0_0/0.08)]"
       >
         {options.map((option) => (
           <option

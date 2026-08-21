@@ -7,7 +7,6 @@ import {
   type RouteObject,
 } from "react-router-dom";
 
-import { APP_CONFIG } from "@/app.config";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import Page from "@/entrypoints/dashboard/components/Page";
 import { AboutPage } from "@/entrypoints/dashboard/routes/dashboard/pages/AboutPage";
@@ -15,10 +14,6 @@ import ErrorPage from "@/entrypoints/dashboard/routes/dashboard/pages/ErrorPage"
 import NotFoundPage from "@/entrypoints/dashboard/routes/dashboard/pages/NotFoundPage";
 import { pluginPageRoutes } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/routes";
 import { ThemesPageRoutes } from "@/entrypoints/dashboard/routes/dashboard/pages/themes/routes";
-
-const { Playground } = lazily(
-  () => import("@/entrypoints/dashboard/routes/playground/Playground"),
-);
 
 const { Dashboard } = lazily(
   () => import("@/entrypoints/dashboard/routes/dashboard/Dashboard"),
@@ -84,20 +79,6 @@ const dashboardRoutes = [
             <Page title="Onboarding" page={Onboarding} />
           </Suspense>
         ),
-      },
-      {
-        path: "playground",
-        element: (
-          <Suspense fallback={<LoadingOverlay />}>
-            <Page title="Playground" page={Playground} />
-          </Suspense>
-        ),
-        loader: () => {
-          if (!APP_CONFIG.IS_DEV) {
-            return redirect("/");
-          }
-          return null;
-        },
       },
       {
         path: "*",

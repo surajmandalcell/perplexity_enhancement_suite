@@ -58,7 +58,6 @@ function Chip({
   return (
     <button
       type="button"
-      onClick={onClick}
       aria-pressed={isActive}
       className={cn(
         "x:flex x:h-7 x:items-center x:gap-1.5 x:rounded-lg x:px-2.5 x:text-[12.5px]",
@@ -67,6 +66,7 @@ function Chip({
           ? "x:bg-primary x:font-medium x:text-white x:shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
           : "x:text-[var(--dw-text-secondary)] x:shadow-[0_0_0_1px_rgb(0_0_0/0.08)] x:hover:bg-[rgb(0_0_0/0.03)]",
       )}
+      onClick={onClick}
     >
       {label}
       <span

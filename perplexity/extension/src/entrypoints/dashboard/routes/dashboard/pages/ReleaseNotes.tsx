@@ -65,8 +65,8 @@ export default function ReleaseNotes() {
       {hasMore && (
         <button
           type="button"
-          onClick={() => void loadNextVersions()}
           className="x:w-fit x:rounded-lg x:px-2 x:py-1 x:text-[12px] x:text-[var(--dw-text-tertiary)] x:transition-colors x:hover:bg-[rgb(0_0_0/0.04)] x:hover:text-foreground"
+          onClick={() => void loadNextVersions()}
         >
           Show older versions
         </button>

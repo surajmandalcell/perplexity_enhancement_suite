@@ -23,7 +23,6 @@ export function SkinPicker({ value, disabled, onChange }: SkinPickerProps) {
             type="button"
             disabled={disabled}
             aria-pressed={isActive}
-            onClick={() => onChange(skin.id)}
             className={cn(
               "x:flex x:flex-col x:gap-2 x:overflow-hidden x:rounded-xl x:p-2 x:text-left",
               "x:transition-[background-color,box-shadow] x:duration-150",
@@ -31,6 +30,7 @@ export function SkinPicker({ value, disabled, onChange }: SkinPickerProps) {
                 ? "x:bg-[rgb(59_130_246/0.06)] x:shadow-[0_0_0_1px_rgb(59_130_246/0.4)]"
                 : "x:bg-card x:shadow-[var(--dw-shadow-card)] x:hover:bg-[rgb(0_0_0/0.02)]",
             )}
+            onClick={() => onChange(skin.id)}
           >
             <span
               aria-hidden

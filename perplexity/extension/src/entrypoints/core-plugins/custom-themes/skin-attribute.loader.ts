@@ -1,8 +1,8 @@
 import { AsyncLoaderRegistry } from "@/entrypoints/contexts/content-scripts/services/async-loaders";
 import { colorSchemeStore } from "@/entrypoints/contexts/content-scripts/stores/color-scheme-store";
+import { settingsStorage } from "@/entrypoints/core-plugins/custom-themes/settings";
 import { getSkin } from "@/entrypoints/core-plugins/custom-themes/themes/skins";
 import { getThemeConfig } from "@/entrypoints/core-plugins/custom-themes/utils";
-import { settingsStorage } from "@/entrypoints/core-plugins/custom-themes/settings";
 
 declare module "@/entrypoints/contexts/content-scripts/services/async-loaders" {
   interface AsyncLoadersRegistry {
