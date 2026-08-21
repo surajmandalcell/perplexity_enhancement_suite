@@ -28,7 +28,7 @@
     "inspect": "pnpm build && playwright test --project=manual -g \"inspect\"",
     "shot": "pnpm build && playwright test --project=manual -g screenshots",
     "verify": "pnpm check-types && pnpm lint && pnpm test && pnpm e2e",
-    "warmup": "pnpm build && playwright test --project=manual -g \"warm up\"",
+    "warmup": "pnpm build && E2E_WARMUP=1 playwright test --project=manual -g \"warm up\" --timeout=0",
     "e2e:live": "pnpm build && E2E_LIVE=1 playwright test --project=smoke"
   },
   "dependencies": {

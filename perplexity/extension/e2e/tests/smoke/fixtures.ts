@@ -30,12 +30,17 @@ type SmokeTestFixtures = {
  */
 export const test = baseTest.extend<SmokeTestFixtures, SmokeWorkerFixtures>({
   workerContext: [
-    async ({}, use) => {
+    async ({}, use, workerInfo) => {
       // One shared profile on purpose: a Cloudflare clearance earned by
       // `pnpm warmup` has to be visible to the suite and the screenshots.
       const context = await setupBrowser({ profile: "shared" });
 
-      if (!E2E_CONFIG.LIVE_SITE) {
+      // `warmup` exists to earn a Cloudflare clearance against the real site,
+      // so stubbing it would report success while proving nothing.
+      const isWarmup = workerInfo.project.name === "manual" &&
+        process.env.E2E_WARMUP === "1";
+
+      if (!E2E_CONFIG.LIVE_SITE && !isWarmup) {
         await stubPerplexity(context);
       }
 

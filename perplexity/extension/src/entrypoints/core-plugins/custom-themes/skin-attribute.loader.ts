@@ -1,4 +1,6 @@
 import { AsyncLoaderRegistry } from "@/entrypoints/contexts/content-scripts/services/async-loaders";
+import { colorSchemeStore } from "@/entrypoints/contexts/content-scripts/stores/color-scheme-store";
+import { getSkin } from "@/entrypoints/core-plugins/custom-themes/themes/skins";
 import { getThemeConfig } from "@/entrypoints/core-plugins/custom-themes/utils";
 import { settingsStorage } from "@/entrypoints/core-plugins/custom-themes/settings";
 
@@ -33,6 +35,15 @@ export default function () {
       }
 
       document.body.setAttribute("data-cplx-skin", skinId);
+
+      // Every skin's palette is built for one scheme. Applied over the other
+      // one, the surfaces the skin does not touch stay the wrong colour, which
+      // looks like the skin is broken rather than like a mismatch.
+      const scheme = getSkin(skinId)?.scheme;
+
+      if (scheme != null) {
+        colorSchemeStore.getState().setColorScheme(scheme);
+      }
     },
   });
 }

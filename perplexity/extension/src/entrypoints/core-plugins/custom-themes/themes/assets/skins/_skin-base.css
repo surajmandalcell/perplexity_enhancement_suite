@@ -9,6 +9,16 @@
  *
  * Perplexity's markup is generated. A selector going stale degrades to
  * "that bit keeps its default look", never to a broken page.
+ *
+ * Verified against live perplexity.ai, not inferred:
+ *   #root                                    the app root
+ *   .group/sidebar, .w-sideBarWidth          sidebar, 240px
+ *   .grow.block                              composer slot, 640px on home
+ *   .grow.block > div > div:not([data-type]) composer shell, radius 16px
+ *   #ask-input                               the input itself
+ *   --pplx-sans / --pplx-mono                the font hooks Perplexity reads
+ * .max-w-threadContentWidth only exists on a thread page, so the column rule
+ * is a no-op elsewhere by design.
  */
 body[data-cplx-skin] {
   /* Content column. Each skin sets --skin-col to its own measure. */

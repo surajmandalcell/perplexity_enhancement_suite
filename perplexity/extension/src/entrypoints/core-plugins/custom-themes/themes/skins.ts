@@ -19,6 +19,13 @@ export type Skin = {
   description: string;
   /** Two colours for the picker swatch: page tone, then accent. */
   swatch: [string, string];
+  /**
+   * The colour scheme the skin's palette is built for. Applying a light skin
+   * on top of dark Perplexity leaves every untouched surface dark, so the
+   * scheme is switched with the skin rather than left to the user to notice.
+   * `null` means the skin has no opinion.
+   */
+  scheme: "light" | "dark" | null;
   css: string;
 };
 
@@ -33,6 +40,7 @@ export type Skin = {
 export const SKINS: Skin[] = [
   {
     id: "none",
+    scheme: null,
     label: "Perplexity",
     description: "Leave the page as it comes",
     swatch: ["#ffffff", "#20808d"],
@@ -40,6 +48,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "chatgpt",
+    scheme: "light" as const,
     label: "ChatGPT",
     description: "Near-white, hairlines, a grey bubble for your turn",
     swatch: ["#fcfcfc", "#0d0d0d"],
@@ -47,6 +56,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "claude",
+    scheme: "light" as const,
     label: "Claude",
     description: "Warm paper, terracotta accent, answers set in a serif",
     swatch: ["#fcfcfb", "#d97757"],
@@ -54,6 +64,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "gemini",
+    scheme: "light" as const,
     label: "Gemini",
     description: "Material surfaces, blue accent, elevation over borders",
     swatch: ["#fdfcfc", "#0b57d0"],
@@ -61,6 +72,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "grok",
+    scheme: "light" as const,
     label: "Grok",
     description: "Dense 15px type and a blurred lozenge composer",
     swatch: ["#fcfcfc", "#050505"],
@@ -68,6 +80,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "boysenberry",
+    scheme: "light" as const,
     label: "Boysenberry",
     description: "Plum and pink, after t3.chat",
     swatch: ["#f2e1f4", "#e33f86"],
