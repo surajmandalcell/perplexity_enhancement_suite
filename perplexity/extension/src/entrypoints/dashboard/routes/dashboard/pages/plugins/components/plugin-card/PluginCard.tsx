@@ -59,11 +59,11 @@ function PluginCardContent() {
       <article
         data-enabled={isEnabled}
         className={cn(
-          "x:group x:flex x:items-center x:gap-3 x:rounded-lg x:border x:px-3 x:py-2.5",
-          "x:transition-colors x:duration-150",
+          "x:group x:flex x:items-center x:gap-3 x:rounded-xl x:px-3 x:py-2.5",
+          "x:transition-[background-color,box-shadow] x:duration-150",
           isEnabled
-            ? "x:border-primary/35 x:bg-primary/[0.05]"
-            : "x:border-border/50 x:bg-secondary/40 x:hover:border-border",
+            ? "x:bg-[rgb(59_130_246/0.06)] x:shadow-[0_0_0_1px_rgb(59_130_246/0.28)]"
+            : "x:bg-card x:shadow-[var(--dw-shadow-card)] x:hover:bg-[color-mix(in_oklab,var(--dw-bg-elevated)_96%,black)]",
         )}
       >
         <div className="x:flex x:min-w-0 x:flex-1 x:flex-col x:gap-0.5">

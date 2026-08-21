@@ -1,129 +1,146 @@
-import { type ComponentProps } from "react";
-import { NavLink, useMatch } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
 import { PROJECT } from "@/components/Credits";
 import Logo from "@/components/icons/Logo";
-import { type NavItem } from "@/entrypoints/dashboard/components/sidebar/nav-items";
-import { useOptionsPageSidebarStore } from "@/entrypoints/dashboard/components/sidebar/store";
+import {
+  getNavGroups,
+  type NavItem,
+} from "@/entrypoints/dashboard/components/sidebar/nav-items";
 import Version from "@/entrypoints/dashboard/components/sidebar/Version";
+import { useFilteredPluginCategories } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/useFilteredPluginCategories";
+import { useFilteredPlugins } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/useFilteredPlugins";
 
 import TablerBrandGithub from "~icons/tabler/brand-github";
-import TablerChevronDown from "~icons/tabler/chevron-down";
-import TablerChevronRight from "~icons/tabler/chevron-right";
 
-const NavItemComponent = ({
+function NavRow({
   item,
-  navItemProps,
+  count,
+  isActive,
 }: {
   item: NavItem;
-  navItemProps?: ComponentProps<"a">;
-}) => {
-  const { icon: Icon, label, path, children, expanded: defaultExpanded } = item;
-  const [expanded, setExpanded] = useState(defaultExpanded || false);
-  const hasChildren = children && children.length > 0;
-
-  const isActiveEnd = useMatch({
-    path: path,
-    end: true,
-  });
-
-  // One source of truth. NavLink's `isActive` render prop and this `useMatch`
-  // disagreed, which left the active rail on whichever item rendered first.
-  const isActive = isActiveEnd != null;
+  count?: number;
+  isActive: boolean;
+}) {
+  const { icon: Icon, label, path } = item;
 
   return (
-    <div className="x:flex x:flex-col">
-      <div className="x:flex x:w-full">
-        <NavLink
-          to={path}
-          {...navItemProps}
-          data-active-end={isActive}
+    <NavLink
+      to={path}
+      data-active={isActive}
+      className={cn(
+        "x:flex x:items-center x:gap-2 x:rounded-lg x:px-2 x:py-[5px] x:text-[13px]",
+        "x:transition-colors x:duration-150",
+        isActive
+          ? // Darwin marks the current item with a tinted fill and a coloured
+            // label, not a rail or a heavy background.
+            "x:bg-[rgb(59_130_246/0.1)] x:font-medium x:text-primary"
+          : "x:text-[var(--dw-text-secondary)] x:hover:bg-[rgb(0_0_0/0.04)]",
+      )}
+    >
+      {Icon != null && (
+        <Icon
           className={cn(
-            "x:group x:relative x:mb-0.5 x:flex x:flex-1 x:items-center x:gap-2.5 x:rounded-lg x:px-2.5 x:py-1.5 x:text-[13px] x:font-medium",
-            "x:transition-colors x:duration-150",
-            // The rail is always laid out and scales in, so it slides rather
-            // than pops, and there is no height class for tailwind-merge to
-            // resolve between states.
-            "x:before:absolute x:before:top-1/2 x:before:left-0 x:before:h-4 x:before:w-[3px] x:before:-translate-y-1/2 x:before:scale-y-0 x:before:rounded-full x:before:bg-primary x:before:transition-[scale] x:before:duration-200 x:before:content-['']",
+            "x:size-4 x:shrink-0",
+            isActive ? "x:text-primary" : "x:text-[var(--dw-text-quaternary)]",
+          )}
+        />
+      )}
+      <span className="x:truncate">{label}</span>
+      {count != null && (
+        <span
+          className={cn(
+            "x:ml-auto x:shrink-0 x:font-mono x:text-[11px] x:tabular-nums",
             isActive
-              ? "x:bg-foreground-subtle x:text-foreground x:before:scale-y-100"
-              : "x:text-muted-foreground x:hover:bg-foreground-subtle/60 x:hover:text-foreground",
-            navItemProps?.className,
+              ? "x:text-primary/70"
+              : "x:text-[var(--dw-text-quaternary)]",
           )}
         >
-          {Icon != null && <Icon className="x:size-4 x:shrink-0" />}
-          <span className="x:truncate">{label}</span>
-          {hasChildren && (
-            <button
-              type="button"
-              aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
-              className="x:ml-auto x:text-muted-foreground x:hover:text-foreground"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setExpanded(!expanded);
-              }}
-            >
-              {expanded ? (
-                <TablerChevronDown className="x:size-4" />
-              ) : (
-                <TablerChevronRight className="x:size-4" />
-              )}
-            </button>
-          )}
-        </NavLink>
-      </div>
-      {hasChildren && expanded && (
-        <div className="x:mb-1 x:ml-5 x:border-l x:border-border/50 x:pl-1">
-          {children.map((child) => (
-            <NavItemComponent
-              key={child.path}
-              item={child}
-              navItemProps={{
-                className:
-                  "x:font-normal x:py-1 x:before:hidden x:data-[active-end=true]:text-foreground",
-              }}
-            />
-          ))}
-        </div>
+          {count}
+        </span>
       )}
-    </div>
+    </NavLink>
   );
-};
+}
 
 export default function Sidebar() {
-  const navItems = useOptionsPageSidebarStore((store) => store.navItems);
+  const location = useLocation();
+
+  const groups = getNavGroups();
+
+  // Counts come from the unfiltered set on purpose: the sidebar reports what
+  // exists, not what survived the current search.
+  const allPluginIds = useFilteredPlugins({
+    searchTerm: "",
+    selectedTags: [],
+    excludeTags: [],
+    categories: [],
+  });
+  const pluginsByCategory = useFilteredPluginCategories({
+    filteredPluginIds: allPluginIds,
+  });
+
+  const activeCategory = new URLSearchParams(location.search).get("categories");
+
+  const isItemActive = (item: NavItem) => {
+    const [pathname] = item.path.split("?");
+
+    if (location.pathname !== pathname) return false;
+    if (pathname !== "/plugins") return true;
+
+    // "All plugins" and every category entry share one pathname.
+    return (item.category ?? null) === activeCategory;
+  };
 
   return (
-    <div className="x:flex x:h-full x:min-h-0 x:flex-col">
+    <div className="x:flex x:h-full x:min-h-0 x:flex-col x:bg-[var(--dw-bg-elevated)]">
       <div className="x:flex x:items-center x:gap-2.5 x:px-3 x:py-3">
-        <Logo className="x:size-6 x:shrink-0 x:text-foreground" />
+        <Logo className="x:size-[22px] x:shrink-0" />
         <div className="x:flex x:min-w-0 x:flex-col x:leading-tight">
-          <span className="x:truncate x:text-sm x:font-semibold">
+          <span className="x:truncate x:text-[13px] x:font-semibold x:tracking-[-0.01em]">
             Enhancement Suite
           </span>
           <Version />
         </div>
       </div>
 
-      <nav className="x:min-h-0 x:flex-1 x:overflow-y-auto x:px-2 x:pb-2">
-        {navItems.map((item) => (
-          <NavItemComponent key={item.path} item={item} />
+      <nav className="x:flex x:min-h-0 x:flex-1 x:flex-col x:gap-4 x:overflow-y-auto x:px-2 x:pb-3">
+        {groups.map((group) => (
+          <div key={group.label} className="x:flex x:flex-col x:gap-0.5">
+            <div className="x:px-2 x:pb-1 x:text-[10px] x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-quaternary)] x:uppercase">
+              {group.label}
+            </div>
+            {group.items.map((item) => {
+              const count = item.category
+                ? (pluginsByCategory[item.category]?.length ?? 0)
+                : item.path === "/plugins"
+                  ? allPluginIds.length
+                  : undefined;
+
+              // A category with nothing in it is a dead end, not a destination.
+              if (item.category && count === 0) return null;
+
+              return (
+                <NavRow
+                  key={item.path}
+                  item={item}
+                  isActive={isItemActive(item)}
+                  count={count}
+                />
+              );
+            })}
+          </div>
         ))}
       </nav>
 
-      <div className="x:shrink-0 x:border-t x:border-border/50 x:p-3">
+      <div className="x:shrink-0 x:p-2">
         <a
           href={PROJECT.repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="x:flex x:w-full x:items-center x:gap-2.5 x:rounded-lg x:px-2 x:py-1.5 x:text-xs x:text-muted-foreground x:transition-colors x:hover:bg-foreground-subtle x:hover:text-foreground"
+          className="x:flex x:w-full x:items-center x:gap-2 x:rounded-lg x:px-2 x:py-1.5 x:text-[11px] x:text-[var(--dw-text-tertiary)] x:transition-colors x:hover:bg-[rgb(0_0_0/0.04)] x:hover:text-foreground"
         >
-          <TablerBrandGithub className="x:size-4 x:shrink-0" />
-          <div className="x:flex x:min-w-0 x:flex-col x:leading-tight">
-            <span className="x:truncate x:font-medium">{PROJECT.repoName}</span>
-            <span className="x:truncate x:opacity-70">{PROJECT.repoOwner}</span>
-          </div>
+          <TablerBrandGithub className="x:size-3.5 x:shrink-0" />
+          <span className="x:truncate">{PROJECT.repoOwner}</span>
         </a>
       </div>
     </div>

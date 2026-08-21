@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useOptionsPageSidebarStore } from "@/entrypoints/dashboard/components/sidebar/store";
+import { getNavGroups } from "@/entrypoints/dashboard/components/sidebar/nav-items";
 import MyBreadcrumb from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/MyBreadcrumb";
 
 import LuPanelLeftOpen from "~icons/lucide/panel-left-open";
@@ -12,7 +12,7 @@ export default function MobileSidebar({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const navItems = useOptionsPageSidebarStore((store) => store.navItems);
+  const navItems = getNavGroups().flatMap((group) => group.items);
 
   const location = useLocation();
 

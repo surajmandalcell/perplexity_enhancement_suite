@@ -115,25 +115,33 @@ export class OverlayPage {
 
   /** Clicks a sidebar entry by its visible label, e.g. "Settings". */
   async navigateTo(label: string) {
+    // Nav rows carry a trailing count, so match the label at the start.
     const link = this.page
       .locator(`${OVERLAY} nav a`)
-      .filter({ hasText: new RegExp(`^${label}$`) })
+      .filter({ hasText: new RegExp(`^\\s*${label}`, "i") })
       .first();
 
     await link.click();
 
-    // `main` is always visible, so waiting on it proved nothing and the
-    // screenshot caught whichever page was up before.
-    await expect(link).toHaveAttribute("data-active-end", "true");
+    // `main` is always visible, so waiting on it proves nothing and the
+    // screenshot catches whichever page was up before.
+    await expect(link).toHaveAttribute("data-active", "true");
     await expect(this.page.locator(`${OVERLAY} main`)).toBeVisible();
 
-    // The active rail scales in. Without waiting for it to land, screenshots
-    // catch it mid-transition and the wrong item looks selected.
+    // The active fill cross-fades, so the row being left still looks selected
+    // for a moment. Wait until exactly one row is filled.
     await expect
       .poll(() =>
-        link.evaluate((el) => getComputedStyle(el, "::before").scale),
+        this.page.evaluate(
+          (overlay) =>
+            [...document.querySelectorAll(`${overlay} nav a`)].filter(
+              (el) =>
+                getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)",
+            ).length,
+          OVERLAY,
+        ),
       )
-      .toBe("1");
+      .toBe(1);
   }
 
   get pluginCards() {

@@ -7,8 +7,16 @@ import { test } from "~/e2e/tests/smoke/fixtures";
  * `pnpm shot` writes one screenshot per sidebar route in both colour schemes,
  * so a visual change can be looked at rather than guessed about.
  */
-const ROUTES = ["Plugins", "Themes", "Release Notes", "Settings"] as const;
-const SCHEMES = ["light", "dark"] as const;
+const ROUTES = [
+  "All plugins",
+  "Thread",
+  "Themes",
+  "Settings",
+  "Release notes",
+  "About",
+] as const;
+// The panel is light only by design, so one pass is the whole story.
+const SCHEMES = ["light"] as const;
 
 const OUT_DIR = path.resolve("e2e/screenshots");
 

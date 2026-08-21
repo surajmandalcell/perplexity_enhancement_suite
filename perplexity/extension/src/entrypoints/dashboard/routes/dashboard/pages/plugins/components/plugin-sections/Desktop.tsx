@@ -17,13 +17,29 @@ export default function DesktopPluginSections() {
     categories: filters.categories,
   });
 
-  const filteredPluginsByCat = useFilteredPluginCategories({
+  const allPluginsByCat = useFilteredPluginCategories({
     filteredPluginIds,
   });
+
+  // A plugin can sit in several categories, so filtering to one still leaves
+  // it grouped under the others and it rendered once per bucket. Narrow the
+  // buckets to what was actually asked for.
+  const filteredPluginsByCat =
+    filters.categories.length > 0
+      ? Object.fromEntries(
+          Object.entries(allPluginsByCat).filter(([category]) =>
+            filters.categories.includes(category as PluginCategoryKey),
+          ),
+        )
+      : allPluginsByCat;
 
   if (filteredPluginIds.length === 0) {
     return <NoPluginsFound />;
   }
+
+  // With one category picked in the sidebar, the section heading would just
+  // repeat what the nav already says.
+  const hideSectionHeadings = filters.categories.length === 1;
 
   return (
     <div className="x:flex x:flex-col x:gap-5">
@@ -37,16 +53,18 @@ export default function DesktopPluginSections() {
 
         return (
           <section key={category} className="x:flex x:flex-col x:gap-2">
-            <div className="x:flex x:flex-col x:gap-0.5">
-              <H2 className="x:text-[11px]! x:font-semibold x:tracking-wide x:text-muted-foreground x:uppercase">
-                {categoryMeta.label || category}
-              </H2>
-              {!!categoryMeta.description && (
-                <div className="x:text-[12px] x:text-muted-foreground/80">
-                  {categoryMeta.description}
-                </div>
-              )}
-            </div>
+            {!hideSectionHeadings && (
+              <div className="x:flex x:flex-col x:gap-0.5">
+                <H2 className="x:text-[10px]! x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-quaternary)] x:uppercase">
+                  {categoryMeta.label || category}
+                </H2>
+                {!!categoryMeta.description && (
+                  <div className="x:text-[12px] x:text-[var(--dw-text-tertiary)]">
+                    {categoryMeta.description}
+                  </div>
+                )}
+              </div>
+            )}
             <PluginsGrid pluginIds={pluginIds} />
           </section>
         );

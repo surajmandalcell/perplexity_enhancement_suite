@@ -12,16 +12,16 @@ export default function SettingsSection({
   return (
     <section className="x:flex x:flex-col x:gap-2">
       <div className="x:flex x:flex-col x:gap-0.5">
-        <h2 className="x:text-[11px] x:font-semibold x:tracking-wide x:text-muted-foreground x:uppercase">
+        <h2 className="x:text-[10px] x:font-semibold x:tracking-[0.06em] x:text-[var(--dw-text-quaternary)] x:uppercase">
           {title}
         </h2>
         {description && (
-          <p className="x:text-[12px] x:text-muted-foreground/80">
+          <p className="x:text-[12px] x:text-[var(--dw-text-tertiary)]">
             {description}
           </p>
         )}
       </div>
-      <div className="x:divide-y x:divide-border/50 x:overflow-hidden x:rounded-xl x:border x:border-border/50 x:bg-secondary/40 x:px-3">
+      <div className="x:divide-y x:divide-[rgb(0_0_0/0.06)] x:overflow-hidden x:rounded-xl x:bg-card x:px-3 x:shadow-[var(--dw-shadow-card)]">
         {children}
       </div>
     </section>

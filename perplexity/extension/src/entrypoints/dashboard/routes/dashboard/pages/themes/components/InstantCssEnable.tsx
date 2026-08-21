@@ -26,7 +26,9 @@ export default function InstantCssEnable() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="link">Stop the theme flash</Button>
+        <Button variant="outline" size="xs">
+          Stop the theme flash
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

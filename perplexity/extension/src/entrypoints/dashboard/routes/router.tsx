@@ -10,6 +10,7 @@ import {
 import { APP_CONFIG } from "@/app.config";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import Page from "@/entrypoints/dashboard/components/Page";
+import { AboutPage } from "@/entrypoints/dashboard/routes/dashboard/pages/AboutPage";
 import ErrorPage from "@/entrypoints/dashboard/routes/dashboard/pages/ErrorPage";
 import NotFoundPage from "@/entrypoints/dashboard/routes/dashboard/pages/NotFoundPage";
 import { pluginPageRoutes } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/routes";
@@ -75,6 +76,10 @@ const dashboardRoutes = [
           {
             path: "release-notes",
             element: <Page title="Release Notes" page={ReleaseNotesPage} />,
+          },
+          {
+            path: "about",
+            element: <Page title="About" page={AboutPage} />,
           },
           {
             path: "settings",

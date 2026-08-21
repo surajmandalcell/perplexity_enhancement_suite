@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
 
 const switchVariants = cva(
-  "x:inline-flex x:shrink-0 x:cursor-pointer x:items-center x:rounded-full x:border x:border-border/60 x:bg-muted-foreground/25 x:transition-colors x:focus-visible:ring-2 x:focus-visible:ring-ring x:focus-visible:outline-none x:data-disabled:cursor-not-allowed x:data-disabled:opacity-50 x:data-[state=checked]:border-primary x:data-[state=checked]:bg-primary x:[&>span]:transition-all x:[&>span]:duration-150",
+  "x:inline-flex x:shrink-0 x:cursor-pointer x:items-center x:rounded-full x:bg-[rgb(0_0_0/0.16)] x:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.04)] x:transition-colors x:duration-200 x:focus-visible:ring-2 x:focus-visible:ring-ring/60 x:focus-visible:outline-none x:data-disabled:cursor-not-allowed x:data-disabled:opacity-40 x:data-[state=checked]:bg-success x:[&>span]:transition-transform x:[&>span]:duration-200 x:[&>span]:ease-out",
   {
     variants: {
       size: {

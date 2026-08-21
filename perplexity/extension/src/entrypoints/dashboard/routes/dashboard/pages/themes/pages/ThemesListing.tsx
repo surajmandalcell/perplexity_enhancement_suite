@@ -19,16 +19,16 @@ export function ThemesListing() {
     <div className="x:flex x:flex-col x:gap-5">
       <header className="x:flex x:flex-col x:gap-4 x:sm:flex-row x:sm:items-center x:sm:justify-between">
         <div className="x:flex x:flex-col x:gap-1">
-          <h2 className="x:text-lg x:font-semibold x:tracking-tight">Themes</h2>
-          <p className="x:text-sm x:text-muted-foreground">
+          <h2 className="x:text-[15px] x:font-semibold x:tracking-[-0.01em]">Themes</h2>
+          <p className="x:text-[12px] x:text-[var(--dw-text-tertiary)]">
             Restyle Perplexity, or write your own CSS.
           </p>
         </div>
         <div className="x:flex x:shrink-0 x:items-center x:gap-2">
           <InstantCssEnable />
 
-          <Button size="sm" onClick={() => navigate("new")}>
-            <TablerPlus className="x:mr-1.5 x:size-3.5" />
+          <Button size="xs" onClick={() => navigate("new")}>
+            <TablerPlus className="x:size-3.5" />
             New theme
           </Button>
         </div>

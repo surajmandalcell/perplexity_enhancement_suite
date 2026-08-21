@@ -66,13 +66,36 @@ test.describe("Settings overlay", () => {
   test("reaches every sidebar route", async ({ overlay, page }) => {
     await overlay.open();
 
-    for (const label of ["Themes", "Release Notes", "Settings", "Plugins"]) {
+    for (const label of ["Themes", "Release notes", "Settings", "About", "All plugins"]) {
       await overlay.navigateTo(label);
       await expect(page.locator("[data-cplx-settings-overlay]")).toHaveAttribute(
         "data-state",
         "open",
       );
     }
+  });
+
+  test("narrows to one category from the sidebar", async ({
+    overlay,
+    page,
+  }) => {
+    await overlay.open();
+
+    const total = await overlay.pluginCards.count();
+    await overlay.navigateTo("Thread");
+
+    const shown = await overlay.pluginCards.count();
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(total);
+
+    // A plugin can belong to several categories; it must still appear once.
+    const names = await page
+      .locator("[data-cplx-settings-overlay] article[data-enabled] h3")
+      .allInnerTexts();
+    expect(new Set(names).size).toBe(names.length);
+
+    await overlay.navigateTo("All plugins");
+    await expect.poll(() => overlay.pluginCards.count()).toBe(total);
   });
 
   test("filters the plugin list as you type", async ({ overlay }) => {
