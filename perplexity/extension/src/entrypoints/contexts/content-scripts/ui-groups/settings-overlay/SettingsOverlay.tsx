@@ -6,13 +6,13 @@ import LoadingOverlay from "@/components/LoadingOverlay";
 import { Portal, PortalContainerProvider } from "@/components/ui/portal";
 import { persistentQueryClient } from "@/entrypoints/contexts/content-scripts/services/persistent-query-client";
 import {
-  settingsOverlayStore,
-  useSettingsOverlayStore,
-} from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/store";
-import {
   loadLastRoute,
   saveLastRoute,
 } from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/last-route";
+import {
+  settingsOverlayStore,
+  useSettingsOverlayStore,
+} from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/store";
 import overlayCss from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/styles.css?inline";
 import {
   applyUiScale,

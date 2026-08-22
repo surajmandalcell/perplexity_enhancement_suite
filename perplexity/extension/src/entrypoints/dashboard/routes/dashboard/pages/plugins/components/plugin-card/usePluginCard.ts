@@ -1,4 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
+
 import usePluginsStates from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/usePluginsStates";
 import { extensionSettingsQueries } from "@/entrypoints/hooks/useSettingsBase";
 import { useExtensionPermissions } from "@/entrypoints/services/extension-api-wrappers/permissions/useExtensionPermissions";

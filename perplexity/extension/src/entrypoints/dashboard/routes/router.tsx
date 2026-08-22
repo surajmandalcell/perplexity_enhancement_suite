@@ -72,7 +72,7 @@ const dashboardRoutes = [
             // HydrateFallback for. Redirecting in the element instead means
             // there is no pending work to fall back from.
             path: "",
-            element: <Navigate to="/plugins" replace />,
+            element: <Navigate replace to="/plugins" />,
           },
         ],
       },

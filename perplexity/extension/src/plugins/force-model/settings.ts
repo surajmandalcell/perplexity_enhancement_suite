@@ -8,7 +8,10 @@ export const settingsSchemas = definePluginSettingsSchemas({
   1: {
     schema: z.object({
       enabled: z.boolean(),
-      /** A model code from the search list, e.g. "claude45sonnet". */
+      /**
+       * A model code from Perplexity's own search roster, which the picker
+       * reads from /rest/models/config/v2 rather than from this repo.
+       */
       model: z.string(),
       /**
        * Rewriting a retry would override the model the reader just picked from
@@ -18,7 +21,10 @@ export const settingsSchemas = definePluginSettingsSchemas({
     }),
     fallback: {
       enabled: false,
-      model: "claude45sonnet",
+      // Current pro-tier code, checked against the live roster. The picker
+      // overwrites it the moment anyone opens it; this only decides what an
+      // untouched install would send.
+      model: "claude50sonnet",
       includeRetries: false,
     },
   },

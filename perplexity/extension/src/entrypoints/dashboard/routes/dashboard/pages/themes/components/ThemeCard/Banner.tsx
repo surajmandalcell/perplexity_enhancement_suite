@@ -4,7 +4,6 @@ import {
   cplxColors,
 } from "@/entrypoints/core-plugins/custom-themes/themes/built-in-colors";
 import type { Theme } from "@/entrypoints/core-plugins/custom-themes/themes/theme.types";
-
 import SkinPreview from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/SkinPreview";
 
 import TablerPaletteFilled from "~icons/tabler/palette-filled";

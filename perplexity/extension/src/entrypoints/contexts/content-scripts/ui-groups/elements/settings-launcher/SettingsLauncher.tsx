@@ -90,9 +90,9 @@ export default function SettingsLauncher() {
           type="button"
           aria-label="Enhancement Suite settings"
           title="Enhancement Suite settings (Alt+,)"
-          onClick={() => openSettingsOverlay()}
           style={{ width: SIZE, height: SIZE }}
           className="x:flex x:cursor-pointer x:items-center x:justify-center x:rounded-md x:text-foreground x:opacity-60 x:transition x:hover:bg-foreground-subtle x:hover:opacity-100"
+          onClick={() => openSettingsOverlay()}
         >
           <Logo className="x:size-4" primary="currentColor" />
         </button>

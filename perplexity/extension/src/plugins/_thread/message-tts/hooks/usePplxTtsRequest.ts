@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { Socket } from "socket.io-client";
 
 import { InternalWebSocketManager } from "@/entrypoints/contexts/content-scripts/core-plugins/pplx-web-socket";
+import { PPLX_API_VERSION } from "@/entrypoints/services/externals/pplx-api/endpoints";
 import type { TtsVoice } from "@/plugins/_thread/message-tts/types";
 
 type UsePplxTtsRequestProps = {
@@ -61,7 +62,7 @@ export default function usePplxTtsRequest({
 
       await socket.emitWithAck("voice_over", {
         is_page: false,
-        version: "2.18",
+        version: PPLX_API_VERSION,
         completed: true,
         uuid: params.backendUuid,
         preset: params.voice,

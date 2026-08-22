@@ -1,7 +1,10 @@
 import type { Socket } from "socket.io-client";
 import { z } from "zod";
 
-import { ENDPOINTS } from "@/entrypoints/services/externals/pplx-api/endpoints";
+import {
+  ENDPOINTS,
+  PPLX_API_VERSION,
+} from "@/entrypoints/services/externals/pplx-api/endpoints";
 import type {
   Space,
   SpaceFileDownloadUrlApiResponse,
@@ -116,7 +119,7 @@ export class PplxApiService {
       method: "POST",
       body: JSON.stringify({
         action: "save_profile",
-        updated_profile: { ...profile, version: "2.18" },
+        updated_profile: { ...profile, version: PPLX_API_VERSION },
       }),
       headers: {
         "Content-Type": "application/json",
@@ -248,7 +251,7 @@ export class PplxApiService {
     spaceUuid: Space["uuid"],
   ): Promise<SpaceFilesApiResponse> {
     const resp = await fetch(
-      "https://www.perplexity.ai/rest/file-repository/list-files?version=2.13&source=default",
+      `https://www.perplexity.ai/rest/file-repository/list-files?version=${PPLX_API_VERSION}&source=default`,
       {
         method: "POST",
         body: JSON.stringify({
@@ -279,11 +282,11 @@ export class PplxApiService {
   }: {
     fileS3Url: string;
   }): Promise<SpaceFileDownloadUrlApiResponse> {
-    // POST https://www.perplexity.ai/rest/file-repository/download-file?version=2.13&source=default
+    // POST https://www.perplexity.ai/rest/file-repository/download-file?version=<version>&source=default
     // payload: {"file_uuid":"a1baad94-9a0a-4c84-925e-b8d41960f428","file_repository_info":{"file_repository_type":"COLLECTION","owner_id":"cf11f61d-4f74-4582-9f2c-365f5419989b"}}
 
     const resp = await fetch(
-      "https://www.perplexity.ai/rest/file-repository/download?version=2.18&source=default",
+      `https://www.perplexity.ai/rest/file-repository/download?version=${PPLX_API_VERSION}&source=default`,
       {
         method: "POST",
         body: JSON.stringify({
@@ -354,7 +357,7 @@ export class PplxApiService {
     space: Partial<Space>,
   ): Promise<boolean> {
     const resp = await fetch(
-      `https://www.perplexity.ai/rest/collections/edit_collection/${spaceUuid}?version=2.18&source=default`,
+      `https://www.perplexity.ai/rest/collections/edit_collection/${spaceUuid}?version=${PPLX_API_VERSION}&source=default`,
       {
         method: "POST",
         body: JSON.stringify(space),

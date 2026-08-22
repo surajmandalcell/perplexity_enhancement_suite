@@ -76,7 +76,6 @@ function Choice({
     <button
       type="button"
       aria-pressed={isSelected}
-      onClick={onSelect}
       className={cn(
         "x:flex x:flex-1 x:flex-col x:items-start x:gap-2 x:rounded-lg x:p-4 x:text-left",
         "x:transition-[background-color,box-shadow] x:duration-150",
@@ -84,6 +83,7 @@ function Choice({
           ? "x:bg-primary/6 x:shadow-[0_0_0_1.5px_var(--primary)]"
           : "x:bg-card x:shadow-[var(--dw-shadow-card,0_0_0_1px_rgb(0_0_0/0.08))] x:hover:bg-secondary",
       )}
+      onClick={onSelect}
     >
       <Icon
         className={cn(
