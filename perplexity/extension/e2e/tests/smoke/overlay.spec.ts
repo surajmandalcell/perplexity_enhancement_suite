@@ -75,6 +75,23 @@ test.describe("Settings overlay", () => {
     }
   });
 
+  test("reopens on the route it was left on", async ({ overlay, page }) => {
+    await overlay.open();
+    await overlay.navigateTo("Themes");
+    await overlay.closeWithEscape();
+
+    await overlay.open();
+
+    await expect(
+      page
+        .locator("[data-cplx-settings-overlay] a[data-active]")
+        .filter({ hasText: /^\s*Themes\s*$/i }),
+    ).toHaveAttribute("data-active", "true");
+
+    // Leave the suite on the route the other tests assume.
+    await overlay.navigateTo("Plugins");
+  });
+
   test("narrows to one category from the filter chips", async ({
     overlay,
     page,

@@ -6,6 +6,7 @@ import {
   PluginCardProvider,
   usePluginCardContext,
 } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugin-card/PluginCardContext";
+import { PluginInfoPopover } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugin-card/PluginInfoPopover";
 import { PluginLockDownOverlay } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugin-card/PluginLockDownOverlay";
 import PluginCardSkeleton from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/PluginCardSkeleton";
 import { PluginTag } from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/PluginTag";
@@ -18,7 +19,6 @@ import {
 } from "@/entrypoints/services/plugins/utils";
 
 import TablerAlertTriangle from "~icons/tabler/alert-triangle";
-import TablerChevronRight from "~icons/tabler/chevron-right";
 
 type PluginCardProps = {
   pluginId: keyof PublicPlugins;
@@ -27,7 +27,12 @@ type PluginCardProps = {
 /**
  * One row per plugin. There are 20+ of these and the only thing most visits
  * need is the switch, so the row stays at a fixed two lines and everything
- * else moves onto them: tags inline with the name, options behind a chevron.
+ * else moves onto them: tags inline with the name, the rest behind the info
+ * button.
+ *
+ * The row draws a hairline ring and no drop shadow. Twenty stacked cards each
+ * casting a 4px shadow read as texture rather than as depth, and the panel
+ * keeps elevation for the things that genuinely float above it.
  */
 function PluginCardContent() {
   const {
@@ -42,15 +47,13 @@ function PluginCardContent() {
       areAllDependentPluginsEnabled,
       hasAllRequiredPermissions,
     },
-    actions: { navigateToPluginDetails, togglePlugin },
-    settingsUi,
+    actions: { togglePlugin },
   } = usePluginCardContext();
 
   const { settings } = usePluginSettings(getPluginSettingsStorage(pluginId));
 
   if (isLoading) return <PluginCardSkeleton />;
 
-  const hasSettingsUi = settingsUi != null;
   const hasDependencyWarning =
     settings.enabled && !areAllDependentPluginsEnabled;
 
@@ -59,11 +62,11 @@ function PluginCardContent() {
       <article
         data-enabled={isEnabled}
         className={cn(
-          "x:group x:flex x:items-center x:gap-3 x:rounded-xl x:px-3 x:py-2.5",
+          "x:group x:flex x:items-center x:gap-3 x:rounded-xl x:px-3.5 x:py-3",
           "x:transition-[background-color,box-shadow] x:duration-150",
           isEnabled
-            ? "x:bg-[rgb(59_130_246/0.06)] x:shadow-[0_0_0_1px_rgb(59_130_246/0.28)]"
-            : "x:bg-card x:shadow-[var(--dw-shadow-card)] x:hover:bg-[color-mix(in_oklab,var(--dw-bg-elevated)_96%,black)]",
+            ? "x:bg-[rgb(59_130_246/0.04)] x:shadow-[0_0_0_1px_rgb(59_130_246/0.32)]"
+            : "x:bg-background x:shadow-[0_0_0_1px_var(--dw-border-subtle)] x:hover:bg-[var(--dw-bg-subtle)] x:hover:shadow-[0_0_0_1px_var(--dw-border-default)]",
         )}
       >
         <div className="x:flex x:min-w-0 x:flex-1 x:flex-col x:gap-0.5">
@@ -98,24 +101,7 @@ function PluginCardContent() {
           </p>
         </div>
 
-        {hasSettingsUi && (
-          <RequirePermissionsDialogWrapper
-            asChild
-            requiredPermissions={requiredPermissions}
-          >
-            <button
-              type="button"
-              aria-label={`${name} options`}
-              className="x:shrink-0 x:rounded-md x:p-1 x:text-muted-foreground x:opacity-0 x:transition x:group-hover:opacity-100 x:hover:bg-foreground-subtle x:hover:text-foreground x:focus-visible:opacity-100"
-              onClick={() => {
-                if (!hasAllRequiredPermissions) return;
-                navigateToPluginDetails();
-              }}
-            >
-              <TablerChevronRight className="x:size-4" />
-            </button>
-          </RequirePermissionsDialogWrapper>
-        )}
+        <PluginInfoPopover />
 
         {!isLockedDown && (
           <RequirePermissionsDialogWrapper

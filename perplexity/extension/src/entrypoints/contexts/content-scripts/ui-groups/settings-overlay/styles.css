@@ -38,84 +38,6 @@
   font-size: 13px;
   line-height: 1.45;
 
-  /*
-   * The content script ships Tailwind utilities without preflight, on purpose:
-   * a global reset would wreck the host page. The panel is our own surface
-   * though, so it gets a reset scoped to itself. Without this, Perplexity's
-   * `a` and `button` rules bleed into every nav item.
-   */
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  button {
-    background: none;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    text-align: inherit;
-  }
-
-  ul,
-  ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  /*
-   * The content script ships Tailwind without preflight, so headings and
-   * paragraphs keep the browser's default 1em margins. Inside a dense list
-   * that quietly doubled every row's height.
-   */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  figure,
-  blockquote,
-  dl,
-  dd {
-    margin: 0;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-
-  /*
-   * `border: 0` is the important one. Chrome's default for a form control is
-   * a 2px inset border in a mid grey, and with no Tailwind preflight in the
-   * content script nothing was clearing it. Every input in the panel wore a
-   * heavy dark outline while the cards beside it had a hairline.
-   */
-  input,
-  textarea,
-  select,
-  button {
-    font: inherit;
-    color: inherit;
-    border: 0;
-    outline: none;
-    background-color: transparent;
-  }
-
   /* Ours, not the browser's. */
   :focus-visible {
     outline: 2px solid var(--dw-blue);
@@ -126,21 +48,85 @@
   .cplx-overlay-panel :is(input, textarea, select):focus-visible {
     outline: none;
   }
+}
 
-  /* Draw our own chevron; the UA one belongs to no design system. */
-  select {
-    appearance: none;
-    padding-inline-end: 1.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-opacity='0.4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.6rem center;
-  }
+/*
+ * The reset, at zero specificity.
+ *
+ * The content script ships Tailwind utilities without preflight, on purpose:
+ * a global reset would wreck the host page. The panel is our own surface
+ * though, so it gets a reset scoped to itself.
+ *
+ * Both halves of every selector are wrapped in `:where()`, and that is the
+ * whole point. Written as plain nested rules these compiled to
+ * `[data-cplx-settings-overlay] button`, which is (0,1,1) and therefore beats
+ * any single-class Tailwind utility: every `bg-*`, `border-*` and `text-*` on
+ * a button in the panel resolved to the reset instead, silently. `:where()`
+ * drops the pair to (0,0,0), so a utility always wins while the browser's own
+ * defaults, being a lower origin, still lose.
+ */
+:where([data-cplx-settings-overlay]) *,
+:where([data-cplx-settings-overlay]) *::before,
+:where([data-cplx-settings-overlay]) *::after {
+  box-sizing: border-box;
+}
 
-  /* Search fields also get a UA cancel button that does not match anything. */
-  input[type="search"]::-webkit-search-cancel-button,
-  input[type="search"]::-webkit-search-decoration {
-    appearance: none;
-  }
+:where([data-cplx-settings-overlay]) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/*
+ * `border: 0` is the important one. Chrome's default for a form control is a
+ * 2px inset border in a mid grey, and with no preflight nothing was clearing
+ * it. Every input in the panel wore a heavy dark outline while the cards
+ * beside it had a hairline.
+ */
+:where([data-cplx-settings-overlay])
+  :where(input, textarea, select, button) {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  border: 0;
+  outline: none;
+  background: none;
+}
+
+:where([data-cplx-settings-overlay]) :where(ul, ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * Without preflight, headings and paragraphs keep the browser's default 1em
+ * margins. Inside a dense list that quietly doubled every row's height.
+ */
+:where([data-cplx-settings-overlay])
+  :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
+  margin: 0;
+}
+
+:where([data-cplx-settings-overlay]) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* Draw our own chevron; the UA one belongs to no design system. */
+:where([data-cplx-settings-overlay]) :where(select) {
+  appearance: none;
+  padding-inline-end: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-opacity='0.4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+}
+
+/* Search fields also get a UA cancel button that does not match anything. */
+:where([data-cplx-settings-overlay])
+  :where(input[type="search"])::-webkit-search-cancel-button,
+:where([data-cplx-settings-overlay])
+  :where(input[type="search"])::-webkit-search-decoration {
+  appearance: none;
 }
 
 [data-cplx-settings-overlay] .cplx-overlay-backdrop {

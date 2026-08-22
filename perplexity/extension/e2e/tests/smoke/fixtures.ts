@@ -4,6 +4,7 @@ import { test as baseTest } from "@playwright/test";
 import { E2E_CONFIG } from "~/e2e/config";
 import { OverlayPage } from "~/e2e/pages/overlay.page";
 import { setupBrowser } from "~/e2e/utils/browser-setup";
+import { resetExtensionStorage } from "~/e2e/utils/extension-storage";
 import { stubPerplexity } from "~/e2e/utils/stub-site";
 
 type SmokeWorkerFixtures = {
@@ -34,6 +35,10 @@ export const test = baseTest.extend<SmokeTestFixtures, SmokeWorkerFixtures>({
       // One shared profile on purpose: a Cloudflare clearance earned by
       // `pnpm warmup` has to be visible to the suite and the screenshots.
       const context = await setupBrowser({ profile: "shared" });
+
+      // The profile persists, so state the extension wrote last run is still
+      // here. Tests that assert a first-open state need it gone.
+      await resetExtensionStorage(context);
 
       // `warmup` exists to earn a Cloudflare clearance against the real site,
       // so stubbing it would report success while proving nothing.

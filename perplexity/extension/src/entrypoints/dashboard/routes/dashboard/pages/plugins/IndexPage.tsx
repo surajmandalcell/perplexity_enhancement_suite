@@ -1,5 +1,3 @@
-import { Outlet } from "react-router-dom";
-
 import { Button } from "@/components/ui/button";
 import CategoryChips from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/CategoryChips";
 import PluginSections from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/components/plugin-sections/PluginSections";
@@ -66,7 +64,6 @@ export default function IndexPage() {
 
       <PluginSections />
 
-      <Outlet />
     </div>
   );
 }

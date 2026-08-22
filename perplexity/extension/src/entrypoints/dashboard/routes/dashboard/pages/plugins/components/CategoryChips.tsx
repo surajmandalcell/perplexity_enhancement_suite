@@ -14,6 +14,10 @@ type CategoryChipsProps = {
  *
  * The counts decide which chips exist and are not printed: the list below is
  * the answer, so a number on the chip repeats it in a place nobody reads.
+ *
+ * Chips are pills with a flat fill and no ring. A hairline on all nine drew
+ * nine boxes across the top of the page, which is more structure than a filter
+ * row earns.
  */
 export default function CategoryChips({ counts }: CategoryChipsProps) {
   const { filters, setFilters } = usePluginFilters();
@@ -59,11 +63,13 @@ function Chip({
       type="button"
       aria-pressed={isActive}
       className={cn(
-        "x:flex x:h-7 x:items-center x:rounded-md x:px-2.5 x:text-[12.5px]",
-        "x:transition-[background-color,box-shadow,color] x:duration-150",
+        "x:flex x:h-7 x:items-center x:rounded-full x:px-3 x:text-[12.5px]",
+        "x:transition-[background-color,color] x:duration-150",
+        // Near-black rather than the accent: blue already means "this plugin
+        // is on" two rows below, and one colour cannot carry both meanings.
         isActive
-          ? "x:bg-primary x:font-medium x:text-white x:shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
-          : "x:text-[var(--dw-text-secondary)] x:shadow-[0_0_0_1px_rgb(0_0_0/0.08)] x:hover:bg-[rgb(0_0_0/0.03)]",
+          ? "x:bg-[rgb(0_0_0/0.88)] x:font-medium x:text-white"
+          : "x:bg-[rgb(0_0_0/0.04)] x:text-[var(--dw-text-secondary)] x:hover:bg-[rgb(0_0_0/0.075)]",
       )}
       onClick={onClick}
     >

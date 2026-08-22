@@ -18,7 +18,7 @@ type PluginTagProps = {
  * tag was drawing itself in exactly its parent's colour.
  */
 const tagVariants = cva(
-  "x:inline-flex x:shrink-0 x:cursor-default x:items-center x:rounded-sm x:px-1.5 x:py-px x:text-[10.5px] x:leading-[1.5] x:font-medium x:tracking-normal",
+  "x:inline-flex x:shrink-0 x:cursor-default x:items-center x:rounded-full x:px-1.5 x:py-px x:text-[10.5px] x:leading-[1.5] x:font-medium x:tracking-normal",
   {
     variants: {
       variant: {

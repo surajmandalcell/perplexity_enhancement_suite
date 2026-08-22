@@ -9,6 +9,10 @@ import {
   settingsOverlayStore,
   useSettingsOverlayStore,
 } from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/store";
+import {
+  loadLastRoute,
+  saveLastRoute,
+} from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/last-route";
 import overlayCss from "@/entrypoints/contexts/content-scripts/ui-groups/settings-overlay/styles.css?inline";
 import {
   applyUiScale,
@@ -123,11 +127,22 @@ function DashboardHost() {
   // Plugin settings UIs register through side-effecting loaders; suspend the
   // first open until they are in, then the cached promise resolves instantly.
   use(executeDashboardLoaders());
+  // Reopening lands where the last visit left off. Suspending on the read is
+  // free here because the loaders above already suspend the same boundary.
+  const lastRoute = use(loadLastRoute());
 
   const [router] = useState(() =>
     createDashboardRouter(
-      settingsOverlayStore.getState().consumePendingRoute() ?? "/plugins",
+      settingsOverlayStore.getState().consumePendingRoute() ?? lastRoute,
     ),
+  );
+
+  useEffect(
+    () =>
+      router.subscribe((state) => {
+        saveLastRoute(state.location.pathname);
+      }),
+    [router],
   );
 
   return (

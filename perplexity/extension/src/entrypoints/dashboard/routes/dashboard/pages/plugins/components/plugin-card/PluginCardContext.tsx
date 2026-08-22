@@ -32,7 +32,6 @@ type PluginCardContextType = {
     lockdownSubText: string;
   };
   actions: {
-    navigateToPluginDetails: () => void;
     togglePlugin: ({ checked }: { checked: boolean }) => void;
   };
   settingsUi: React.ReactElement | undefined;

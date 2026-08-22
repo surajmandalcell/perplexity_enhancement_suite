@@ -1,6 +1,4 @@
 import { useQueries } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router-dom";
-
 import usePluginsStates from "@/entrypoints/dashboard/routes/dashboard/pages/plugins/hooks/usePluginsStates";
 import { extensionSettingsQueries } from "@/entrypoints/hooks/useSettingsBase";
 import { useExtensionPermissions } from "@/entrypoints/services/extension-api-wrappers/permissions/useExtensionPermissions";
@@ -17,9 +15,6 @@ import {
 } from "@/entrypoints/services/plugins/utils";
 
 export function usePluginCard(pluginId: keyof PublicPlugins) {
-  const navigate = useNavigate();
-  const { search } = useLocation();
-
   const { settings, update } = usePluginSettings(
     getPluginSettingsStorage(pluginId),
     { allowToggleEnabled: true },
@@ -31,7 +26,7 @@ export function usePluginCard(pluginId: keyof PublicPlugins) {
   const manifest = getPublicPluginManifest(pluginId);
 
   const { name, description } = manifest.meta;
-  const { tags, uiRouteSegment } = manifest.dashboardMeta;
+  const { tags } = manifest.dashboardMeta;
   const extensionPermissions = (manifest as PluginManifestExports).permissions;
 
   const hasAllRequiredPermissions = (() => {
@@ -78,10 +73,6 @@ export function usePluginCard(pluginId: keyof PublicPlugins) {
   const areAllDependentPluginsEnabled =
     allDependenciesEnabled && allDependentPluginsAvailable;
 
-  const navigateToPluginDetails = () => {
-    void navigate(`/plugins/${uiRouteSegment}${search}`);
-  };
-
   const togglePlugin = ({ checked }: { checked: boolean }) => {
     void update({
       updateFn(prev) {
@@ -104,7 +95,6 @@ export function usePluginCard(pluginId: keyof PublicPlugins) {
       areAllDependentPluginsEnabled,
     },
     actions: {
-      navigateToPluginDetails,
       togglePlugin,
     },
   };
