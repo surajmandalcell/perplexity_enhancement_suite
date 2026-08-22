@@ -1,9 +1,0 @@
-@reference "../../../assets/index.css";
-
-.h-dvh .group\/sidebar {
-  display: none;
-
-  & + [class^="erp"][style^="padding"] {
-    @apply x:md:pl-0!;
-  }
-}

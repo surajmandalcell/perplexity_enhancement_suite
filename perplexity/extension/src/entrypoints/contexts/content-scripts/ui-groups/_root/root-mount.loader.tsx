@@ -17,7 +17,6 @@ export default function csUiRootLoader() {
       "lib:i18n",
       "lib:dayjs",
       "cache:pluginsEnableStates",
-      "cache:languageModels",
       "cache:domSelectors",
     ],
     loader: () => {

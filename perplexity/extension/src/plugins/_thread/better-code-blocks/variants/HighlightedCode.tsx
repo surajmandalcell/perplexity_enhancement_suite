@@ -5,7 +5,6 @@ import CodeHighlighter from "@/components/CodeHighlighter";
 import { useColorSchemeStore } from "@/entrypoints/contexts/content-scripts/stores/color-scheme-store";
 import { PluginsSettingSnapshotsService } from "@/entrypoints/services/plugins/settings/snapshots";
 import type { PluginsSettings } from "@/entrypoints/services/plugins/settings/types";
-import { getInterpretedArtifactLanguage } from "@/plugins/_thread/artifacts/index.public";
 import { useMirroredCodeBlockContext } from "@/plugins/_thread/better-code-blocks/MirroredCodeBlockContext";
 import type { BetterCodeBlockFineGrainedOptions } from "@/plugins/_thread/better-code-blocks/types";
 import { getBetterCodeBlockOptions } from "@/plugins/_thread/better-code-blocks/utils";
@@ -23,7 +22,7 @@ export default function HighlightedCodeWrapper() {
   const language = codeBlock?.content.language;
 
   const interpretedLanguage =
-    getInterpretedArtifactLanguage(language ?? "text") ?? language;
+    language ?? "text";
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const codeRef = useRef<HTMLDivElement>(null);

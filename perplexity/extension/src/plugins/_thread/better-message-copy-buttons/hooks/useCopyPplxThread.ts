@@ -1,3 +1,9 @@
+/**
+ * Moved here from the export plugin, which was deleted: Perplexity now has
+ * Export as PDF / Markdown / DOCX in its own session menu. Copying a single
+ * answer with the citation links stripped is the one thing it still does not
+ * do, so the hook follows the button that needs it.
+ */
 import { useQuery } from "@tanstack/react-query";
 
 import { toast } from "@/components/ui/use-toast";

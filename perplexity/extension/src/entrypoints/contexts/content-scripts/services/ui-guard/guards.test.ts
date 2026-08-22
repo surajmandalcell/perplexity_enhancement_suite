@@ -222,11 +222,11 @@ describe("Guard Functions", () => {
 
     it("should return false when required plugin is disabled", () => {
       const conditions: GuardConditions = {
-        dependentPluginIds: ["queryBox:languageModelSelector"],
+        dependentPluginIds: ["thread:toc"],
       };
       const params: Pick<GuardCheckParams, "pluginsEnableStates"> = {
         pluginsEnableStates: {
-          "queryBox:languageModelSelector": false,
+          "thread:toc": false,
         } as PluginsEnableStates,
       };
       expect(checkPluginDependencies(conditions, params)).toBe(false);

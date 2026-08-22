@@ -1,7 +1,6 @@
 import { AsyncLoaderRegistry } from "@/entrypoints/contexts/content-scripts/services/async-loaders";
 import { getVersionedRemoteResource } from "@/entrypoints/services/externals/cplx-api/versioned-remote-resources/utils";
 import type { PluginsSettings } from "@/entrypoints/services/plugins/settings/types";
-import { commandMenuStore } from "@/plugins/command-menu/index.public";
 import {
   alwaysHideRelatedQuestionsCssResourceConfig,
   zenModeCssResourceConfig,
@@ -75,7 +74,6 @@ function setupKeybinding(hotkey: PluginsSettings["zenMode"]["hotkey"]) {
     event.stopImmediatePropagation();
     event.preventDefault();
     toggleZenMode();
-    commandMenuStore.getState().states.setOpen(false);
   };
 
   hotkeys(combo, handler);

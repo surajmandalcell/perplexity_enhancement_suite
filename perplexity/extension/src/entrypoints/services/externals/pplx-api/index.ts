@@ -1,7 +1,6 @@
 import type { Socket } from "socket.io-client";
 import { z } from "zod";
 
-import type { ImageModel } from "@/entrypoints/services/externals/cplx-api/remote-resources/pplx-image-models/types";
 import { ENDPOINTS } from "@/entrypoints/services/externals/pplx-api/endpoints";
 import type {
   Space,
@@ -142,7 +141,7 @@ export class PplxApiService {
   }
 
   static async setDefaultImageGenModel(
-    selectedImageGenModel: ImageModel["code"],
+    selectedImageGenModel: string,
     method: "websocket" | "fetch" = "fetch",
   ) {
     return this.saveUserSettings(

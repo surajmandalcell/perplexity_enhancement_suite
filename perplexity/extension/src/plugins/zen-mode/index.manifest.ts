@@ -26,7 +26,7 @@ const dashboardMeta = definePluginDashboardMeta({
 });
 
 const dependencies = definePluginDependencies({
-  plugins: ["spaRouter", "commandMenu"],
+  plugins: ["spaRouter"],
 });
 
 const manifest = {

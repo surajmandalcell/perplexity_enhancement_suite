@@ -4,7 +4,6 @@ import { PluginsSettingSnapshotsService } from "@/entrypoints/services/plugins/s
 import { useMirroredCodeBlockContext } from "@/plugins/_thread/better-code-blocks/MirroredCodeBlockContext";
 import type { BetterCodeBlockFineGrainedOptions } from "@/plugins/_thread/better-code-blocks/types";
 import { getBetterCodeBlockOptions } from "@/plugins/_thread/better-code-blocks/utils";
-import ArtifactSimpleModeRenderButton from "@/plugins/_thread/better-code-blocks/variants/base/header-buttons/ArtifactSimpleModeRenderButton";
 import { ExpandCollapseButton } from "@/plugins/_thread/better-code-blocks/variants/base/header-buttons/ExpandCollapseButton";
 import { WrapToggleButton } from "@/plugins/_thread/better-code-blocks/variants/base/header-buttons/WrapToggleButton";
 
@@ -63,7 +62,6 @@ export default function BaseCodeBlockWrapperHeader() {
           </div>
         ) : (
           <>
-            <ArtifactSimpleModeRenderButton />
             {isHorizontalOverflowing && <WrapToggleButton />}
             <CopyButton content={code} />
             {isVerticalOverflowing && (

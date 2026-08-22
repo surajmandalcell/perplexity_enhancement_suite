@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRegisteredGlobalCssEntry } from "@/entrypoints/contexts/content-scripts/stores/global-css-store";
 import useToggleButtonText from "@/hooks/useToggleButtonText";
-import { useCopyPplxThread } from "@/plugins/_thread/export/index.public";
+import { useCopyPplxThread } from "@/plugins/_thread/better-message-copy-buttons/hooks/useCopyPplxThread";
 
 import TablerCheck from "~icons/tabler/check";
 import TablerCopy from "~icons/tabler/copy";
