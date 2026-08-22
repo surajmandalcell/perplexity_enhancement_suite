@@ -250,16 +250,21 @@ function getMessageBlockStates({
     };
   }
 
-  const isRewriteBtnPresent =
+  // Read-only used to mean "the rewrite button is missing". Rewrite has since
+  // moved into the dots menu, so that button is missing from every message and
+  // every message was being marked read-only, which stopped each footer plugin
+  // from ever mounting. Thumbs-up is the honest signal: a thread you cannot
+  // rate is a thread you cannot act on.
+  const isInteractive =
     $footer.find(
       DomSelectorsService.Root.cachedSync.THREAD.MESSAGE.FOOTER_CHILD
-        .REWRITE_BUTTON_WRAPPER,
+        .THUMBS_UP_BUTTON,
     ).length > 0;
 
-  $wrapper.attr("data-read-only", isRewriteBtnPresent ? "false" : "true");
+  $wrapper.attr("data-read-only", isInteractive ? "false" : "true");
 
   return {
-    isReadOnly: !isRewriteBtnPresent,
+    isReadOnly: !isInteractive,
     isInFlight,
     isEditingQuery,
   };

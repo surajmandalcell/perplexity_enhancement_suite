@@ -61,7 +61,7 @@ export default function usePplxTtsRequest({
 
       await socket.emitWithAck("voice_over", {
         is_page: false,
-        version: "2.13",
+        version: "2.18",
         completed: true,
         uuid: params.backendUuid,
         preset: params.voice,

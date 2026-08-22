@@ -47,10 +47,9 @@ export default function () {
               break;
             }
             case "networkIntercept:beaconEvent": {
-              if (
-                data.payload.url ===
-                "https://www.perplexity.ai/rest/event/analytics"
-              ) {
+              // `includes`, not `===`: one query string on the beacon URL used
+              // to bypass this and the block failed open with no symptom.
+              if (data.payload.url.includes("/rest/event/analytics")) {
                 return stopPropagation("");
               }
               break;

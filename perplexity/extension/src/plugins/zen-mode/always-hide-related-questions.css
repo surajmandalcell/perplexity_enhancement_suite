@@ -1,6 +1,7 @@
-body[data-cplx-zen-mode-always-hide-related-questions="true"][location="thread"]
-  [data-cplx-component="message-block"]:last-of-type
-  [data-cplx-component="message-block-footer"]
-  + .mt-md:has(> .border-subtlest.ring-subtlest.divide-subtlest) {
+/* Verified on a live thread: the block is the last child of the turn column
+   and the only thing in it carrying a top rule. */
+body[data-cplx-zen-mode-always-hide-related-questions="true"]
+  .max-w-threadContentWidth
+  > .border-t.border-subtlest {
   display: none;
 }

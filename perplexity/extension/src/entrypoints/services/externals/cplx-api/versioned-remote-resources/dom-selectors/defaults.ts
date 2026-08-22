@@ -38,25 +38,41 @@ export const DOM_SELECTORS = {
       QUERY_EDIT_BUTTON_GROUP_CHILD: {
         EDIT_QUERY_BUTTON: 'button:has(use[*|href="#pplx-icon-pencil"])',
       },
-      STICKY_HEADER: ".h-headerHeight.fixed.z-10",
-      SOURCES: String.raw`.gap-sm.grid.grid-cols-4.md\:px-0`,
+      // `.fixed.z-10` has gone; the thread header is now the full-width
+      // `.h-headerHeight` pinned with inset-x-0 top-0.
+      STICKY_HEADER: ".h-headerHeight.inset-x-0.top-0",
+      // The row of source tiles above the answer no longer exists: sources
+      // moved into the right-hand pane, behind the Sources tab. Kept as a
+      // selector that matches nothing rather than one that matches the
+      // wrong thing.
+      SOURCES: "[data-cplx-never-matches]",
       CONTENT_WRAPPER: "[role=tabpanel] .flex.flex-col > .bg-base + div", // ref QUERY_WRAPPER ⬆️
       // Verified on a live thread. The previous pair,
       // `div[id*='markdown-content-']` and `.prose.text-pretty`, both match
       // nothing: the answer is now a .prose element carrying data-renderer.
       ANSWER: '[data-renderer="lm"]',
       ANSWER_TEXT_CONTENT: '[data-renderer="lm"]',
-      /** The footer of the message (share, rewrite, model name, etc.) */
+      /**
+       * The answer's action row: copy, share, thumbs up/down, and a dots menu.
+       *
+       * Verified on a live thread. The previous chain matched nothing, which
+       * is what silently stopped every plugin that mounts into this row.
+       * Anchored on the thumbs-up icon because the class list around it is
+       * generated and the icon id is not.
+       */
       FOOTER:
-        ".gap-y-sm.flex.flex-col > .flex.items-center.justify-between:has(>:nth-child(2))",
+        '.flex.min-w-0.items-center.justify-between:has(use[*|href="#pplx-icon-thumb-up"])',
       FOOTER_GROUP: {
         FIRST: ">div:first-child",
         SECOND: ">div:last-child",
       },
       FOOTER_CHILD: {
         DISPLAY_MODEL_BUTTON: 'button:has(use[*|href="#pplx-icon-cpu"])',
-        REWRITE_BUTTON: 'button:has(use[*|href="#pplx-icon-repeat"])',
-        REWRITE_BUTTON_WRAPPER: 'button:has(use[*|href="#pplx-icon-repeat"])',
+        // Rewrite left the action row for the dots menu. These match nothing
+        // on purpose: plugins must not gate their own mounting on them, which
+        // several used to do and which took them down with it.
+        REWRITE_BUTTON: "[data-cplx-never-matches]",
+        REWRITE_BUTTON_WRAPPER: "[data-cplx-never-matches]",
         COPY_BUTTON: 'button:has(use[*|href="#pplx-icon-copy"])',
         THUMBS_DOWN_BUTTON: 'button:has(use[*|href="#pplx-icon-thumb-down"])',
         THUMBS_UP_BUTTON: 'button:has(use[*|href="#pplx-icon-thumb-up"])',
@@ -69,9 +85,14 @@ export const DOM_SELECTORS = {
       CODE_BLOCK: {
         /** The outermost container that wraps the pre & code block */
         WRAPPER: String.raw`div.w-full.md\:max-w-\[90vw\]:has(>pre)`,
-        NATIVE_HEADER: ".codeWrapper>div:first-child",
+        // Code blocks are semantic now: <pre><figure><figcaption>, where the
+        // caption carries the language name on the left and the copy control
+        // on the right. `.codeWrapper` and the language-indicator test id are
+        // both gone, so "hide the native header" was hiding nothing while the
+        // replacement header drew on top of a block that still had its own.
+        NATIVE_HEADER: "pre figcaption",
         NATIVE_COPY_BUTTON: 'button[data-testid="copy-code-button"]',
-        LANGUAGE_INDICATOR: "[data-testid='code-language-indicator']",
+        LANGUAGE_INDICATOR: "pre figcaption",
       },
     },
     POPPER: {

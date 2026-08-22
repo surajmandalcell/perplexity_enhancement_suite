@@ -17,9 +17,14 @@ export type HideableElementKey =
   | "messageActions"
   | "answerTabs"
   | "homeWidgets"
-  | "discoverNav"
   | "promoBanners"
-  | "footerDisclaimer";
+  | "footerDisclaimer"
+  | "sidebarComputer"
+  | "sidebarArtifacts"
+  | "sidebarCustomize"
+  | "sidebarProjects"
+  | "sidebarSessions"
+  | "sidebarSearchButton";
 
 type HideableElement = {
   label: string;
@@ -31,11 +36,10 @@ export const HIDEABLE_ELEMENTS: Record<HideableElementKey, HideableElement> = {
   sidebar: {
     label: "Sidebar",
     description: "The left navigation rail",
+    // The main column reclaims the width on its own; the padding companion
+    // this used to carry matched nothing and was never needed.
     css: dedent`
       .w-sideBarWidth:has(> .group\\/sidebar) { display: none !important; }
-      .w-sideBarWidth:has(> .group\\/sidebar) + [class^="erp"][style^="padding"]:not([data-erp="tab"] *) {
-        padding-left: 0 !important;
-      }
     `,
   },
   relatedQuestions: {
@@ -73,11 +77,60 @@ export const HIDEABLE_ELEMENTS: Record<HideableElementKey, HideableElement> = {
       }
     `,
   },
-  discoverNav: {
-    label: "Discover",
-    description: "The Discover entry in the sidebar",
+  /*
+   * Sidebar rows, keyed on href.
+   *
+   * This is the whole of the "customise the sidebar" idea that is worth
+   * having: plain CSS, no observer, no JS on the page, and an href is the one
+   * thing in Perplexity's sidebar that is not a generated class name. Every
+   * selector below was checked against a live sidebar.
+   *
+   * Reordering is deliberately absent. CSS `order` could do it, but only with
+   * a drag-and-drop editor to drive it, and that is not a cheap addition to a
+   * checkbox list.
+   */
+  sidebarComputer: {
+    label: "Computer",
+    description: "The Computer entry in the sidebar",
     css: dedent`
-      .group\\/sidebar a[href="/discover"] { display: none !important; }
+      .group\\/sidebar a[href="/computer/tasks"] { display: none !important; }
+    `,
+  },
+  sidebarArtifacts: {
+    label: "Artifacts",
+    description: "The Artifacts entry in the sidebar",
+    css: dedent`
+      .group\\/sidebar a[href="/computer/artifacts"] { display: none !important; }
+    `,
+  },
+  sidebarCustomize: {
+    label: "Customize",
+    description: "The Customize entry in the sidebar",
+    css: dedent`
+      .group\\/sidebar a[href="/computer/connectors"] { display: none !important; }
+    `,
+  },
+  sidebarProjects: {
+    label: "Projects",
+    description: "The Projects section and everything under it",
+    css: dedent`
+      .group\\/sidebar div:has(> a[href="/projects"]) { display: none !important; }
+    `,
+  },
+  sidebarSessions: {
+    label: "Recent sessions",
+    description: "The list of past threads",
+    css: dedent`
+      .group\\/sidebar a[href^="/search/"] { display: none !important; }
+    `,
+  },
+  sidebarSearchButton: {
+    label: "Search sessions",
+    description: "The magnifier at the top of the sidebar",
+    css: dedent`
+      .group\\/sidebar button:has(use[*|href="#pplx-icon-search"]) {
+        display: none !important;
+      }
     `,
   },
   promoBanners: {
@@ -85,8 +138,8 @@ export const HIDEABLE_ELEMENTS: Record<HideableElementKey, HideableElement> = {
     description: "Upgrade prompts and announcement bars",
     css: dedent`
       .group\\/sidebar a[href*="/pro"],
-      [class*="upsell"],
-      div:has(> a[href*="/subscribe"]) { display: none !important; }
+      .group\\/sidebar a[href*="subscribe"],
+      [class*="upsell"] { display: none !important; }
     `,
   },
   footerDisclaimer: {

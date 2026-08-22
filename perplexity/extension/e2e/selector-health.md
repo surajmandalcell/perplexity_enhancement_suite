@@ -53,3 +53,47 @@ not log, it simply never mounts.
 Every icon selector must be written `use[*|href="…"]`. 79 of the 80 `<use>`
 elements on a thread carry the attribute in the XLink namespace, so a plain
 `[href=…]` matches one icon out of eighty while reading like it works.
+
+## Repaired 2026-08-22
+
+Each verified against a live thread before being written.
+
+| key | was (matched 0) | is now |
+|---|---|---|
+| `THREAD.MESSAGE.ANSWER` | `div[id*='markdown-content-']` | `[data-renderer="lm"]` |
+| `THREAD.MESSAGE.ANSWER_TEXT_CONTENT` | `.prose.text-pretty` | `[data-renderer="lm"]` |
+| `THREAD.MESSAGE.FOOTER` | `.gap-y-sm.flex.flex-col > .flex.items-center.justify-between:has(>:nth-child(2))` | `.flex.min-w-0.items-center.justify-between:has(use[*\|href="#pplx-icon-thumb-up"])` |
+| `THREAD.MESSAGE.STICKY_HEADER` | `.h-headerHeight.fixed.z-10` | `.h-headerHeight.inset-x-0.top-0` |
+| `CODE_BLOCK.NATIVE_HEADER` | `.codeWrapper>div:first-child` | `pre figcaption` |
+| `CODE_BLOCK.LANGUAGE_INDICATOR` | `[data-testid='code-language-indicator']` | `pre figcaption` |
+| zen mode sidebar companion | `[class^="erp"][style^="padding"]` | removed; main reclaims the width on its own (1069px -> 1309px measured) |
+| zen mode related questions | `.mt-md:has(> .border-subtlest.ring-subtlest.divide-subtlest)` | `.max-w-threadContentWidth > .border-t.border-subtlest` |
+| analytics beacon | `url === ".../rest/event/analytics"` | `url.includes("/rest/event/analytics")` |
+| voice-over payload | `version: "2.13"` | `version: "2.18"`, matching every other endpoint |
+
+### Deliberately left matching nothing
+
+Written as `[data-cplx-never-matches]` so the intent is legible and no plugin
+gates its own mounting on them again.
+
+| key | why |
+|---|---|
+| `FOOTER_CHILD.REWRITE_BUTTON` | Rewrite moved from the action row into the dots menu. This is the one that mattered: `isReadOnly` was derived from the button's presence, so every message was being marked read-only and every footer plugin declined to mount. Now derived from the thumbs-up button. |
+| `FOOTER_CHILD.REWRITE_BUTTON_WRAPPER` | same |
+| `THREAD.MESSAGE.SOURCES` | The row of source tiles above the answer is gone; sources live in the right-hand pane behind the Sources tab. |
+
+### Code blocks are semantic now
+
+    <pre><figure><figcaption>language ... copy</figcaption>...</figure></pre>
+
+`.codeWrapper` and the language-indicator test id are both gone.
+
+### Still unverified
+
+| key | why |
+|---|---|
+| `raw-headings` `> button.hover\:duration-80` | Needs a thread whose answer renders headings as follow-up links. The test thread had none. |
+| `toc` `[role=tabpanel] .flex.flex-col > .bg-base` | `[role=tabpanel]` is absent once the Answer/Links tab row is not rendered. Needs re-deriving on a thread that still shows the tabs. |
+| `home-custom-slogan` `.mb-lg.md\:absolute.text-center` | Home only; a `?q=` visit auto-submits, so the home state was never reached cleanly. |
+| `force-writing-mode` `button[data-testid="sources-switcher-button"]` | Needs a Space to appear. |
+| `incognito-by-default` synthetic `Ctrl+;` | Cannot be observed without firing it. |

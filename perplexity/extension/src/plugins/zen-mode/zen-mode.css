@@ -1,20 +1,24 @@
 @reference "../../assets/index.css";
 
+/*
+ * Selectors verified on a live thread.
+ *
+ * The old sidebar rule carried a companion that pulled padding off the main
+ * column, keyed on `[class^="erp"][style^="padding"]`. That element no longer
+ * carries an inline padding style, so the rule matched nothing, and it turns
+ * out it was never needed: main reclaims the width on its own once the rail is
+ * gone. Measured 1069px -> 1309px with only the first rule applied.
+ *
+ * The related-questions block used to be found through the extension's own
+ * message-block attributes plus `.mt-md:has(> .border-subtlest...)`. It is now
+ * the last child of the turn column, and the only thing in it with a top rule.
+ */
 body[data-cplx-zen-mode="true"] {
-  /* Sidebar */
   .w-sideBarWidth:has(> .group\/sidebar) {
     display: none;
-
-    & + [class^="erp"][style^="padding"]:not([data-erp="tab"] *) {
-      @apply x:pl-0!;
-    }
   }
 
-  /* Related follow-ups section */
-  &[location="thread"]
-    [data-cplx-component="message-block"]:last-of-type
-    [data-cplx-component="message-block-footer"]
-    + .mt-md:has(> .border-subtlest.ring-subtlest.divide-subtlest) {
+  .max-w-threadContentWidth > .border-t.border-subtlest {
     display: none;
   }
 }
