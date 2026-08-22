@@ -22,15 +22,26 @@ export default function () {
       )
         return;
 
-      const { themeId } = await settingsStorage.getValue();
+      /*
+       * Re-runs on every change, not just at boot.
+       *
+       * Picking a theme used to write the setting and stop there, so the page
+       * kept the previous one until it was reloaded. `insertCss` replaces by
+       * id, so re-running is all it takes.
+       */
+      const apply = async () => {
+        const { themeId } = await settingsStorage.getValue();
 
-      if (themeId.length === 0) return;
+        insertCss({
+          id: "custom-theme",
+          css: themeId.length === 0 ? "" : await getThemeCss(themeId),
+        });
+      };
 
-      const themeCss = await getThemeCss(themeId);
+      await apply();
 
-      insertCss({
-        id: "custom-theme",
-        css: themeCss,
+      settingsStorage.storageItem.watch(() => {
+        void apply();
       });
     },
   });

@@ -71,6 +71,23 @@ export const manifest = {
       resources: ["public/img/logo-*.png", "*.css"],
       matches: ["*://*/*"],
     },
+    {
+      /*
+       * The permissions page is opened with window.open from the settings
+       * overlay, which runs on perplexity.ai. An extension page that is not
+       * web-accessible to that origin is refused by Chrome with
+       * ERR_BLOCKED_BY_CLIENT and the message "This page has been blocked by
+       * Chrome", so every optional permission was unreachable: granting
+       * webNavigation is the only way to stop the theme flash, and the button
+       * that asks for it opened a blocked tab.
+       *
+       * chrome.permissions.request needs a user gesture on an extension page
+       * and content scripts cannot call it at all, so this page is the only
+       * route.
+       */
+      resources: ["src/entrypoints/contexts/permissions-page/permissions.html"],
+      matches: APP_CONFIG["perplexity-ai"].globalMatches,
+    },
   ],
 } as const satisfies ManifestV3Options;
 

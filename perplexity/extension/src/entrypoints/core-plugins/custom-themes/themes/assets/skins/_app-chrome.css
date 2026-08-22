@@ -24,6 +24,15 @@
   display: none !important;
 }
 
+/*
+ * The little mode word above the home headline ("Search"). Neither target app
+ * labels its own mode, so it reads as a stray fragment once the rest of
+ * the page has been restyled.
+ */
+.text-xs.font-medium.leading-none:has(> span.absolute.inset-0) {
+  display: none !important;
+}
+
 /* Follow-up suggestions under the last answer. */
 .max-w-threadContentWidth > .border-t.border-subtlest {
   display: none !important;

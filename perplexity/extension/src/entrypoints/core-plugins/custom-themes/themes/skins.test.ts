@@ -282,7 +282,7 @@ describe("skins", () => {
 
     expect(chatgpt).toContain('a[href="/computer/artifacts"]');
     expect(chatgpt).toContain('content: "Canvas"');
-    expect(chatgpt).toContain('content: "Customize ChatGPT"');
+    expect(chatgpt).toContain('content: "Customize"');
     expect(chatgpt).toContain('content: "Ask anything"');
 
     const claude = generateSkinCss("claude");

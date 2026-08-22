@@ -23,20 +23,36 @@ export default function () {
     id: "customTheme:skinAttribute",
     dependencies: [],
     loader: async () => {
-      const { themeId } = await settingsStorage.getValue();
+      // The attribute has to follow the setting, or switching skins leaves the
+      // previous one's rules matching until the page is reloaded.
+      const apply = async () => {
+        const { themeId } = await settingsStorage.getValue();
 
-      if (!themeId) return;
+        const skinId = themeId
+          ? (await getThemeConfig(themeId))?.skinId
+          : undefined;
 
-      const skinId = (await getThemeConfig(themeId))?.skinId;
+        if (!skinId || skinId === "none") {
+          document.body.removeAttribute("data-cplx-skin");
+          return;
+        }
 
-      if (!skinId || skinId === "none") {
-        document.body.removeAttribute("data-cplx-skin");
-        return;
-      }
+        document.body.setAttribute("data-cplx-skin", skinId);
 
-      document.body.setAttribute("data-cplx-skin", skinId);
+        applyScheme(skinId);
+      };
 
-      const skin = getSkin(skinId);
+      await apply();
+
+      settingsStorage.storageItem.watch(() => {
+        void apply();
+      });
+    },
+  });
+}
+
+function applyScheme(skinId: string) {
+  const skin = getSkin(skinId);
 
       // A skin that ships both schemes follows the page instead of pinning it:
       // its dark block is keyed off html[data-color-scheme], so switching
@@ -45,9 +61,7 @@ export default function () {
       // A skin with only one palette still has to force it. Applied over the
       // other scheme, every surface the skin does not name stays the wrong
       // colour, which reads as a broken skin rather than a mismatch.
-      if (skin?.darkPalette == null && skin?.scheme != null) {
-        colorSchemeStore.getState().setColorScheme(skin.scheme);
-      }
-    },
-  });
+  if (skin?.darkPalette == null && skin?.scheme != null) {
+    colorSchemeStore.getState().setColorScheme(skin.scheme);
+  }
 }

@@ -177,7 +177,7 @@ export const SKINS: Skin[] = [
         "/": "New chat",
         "/computer/tasks": "Tasks",
         "/computer/artifacts": "Canvas",
-        "/computer/connectors": "Customize ChatGPT",
+        "/computer/connectors": "Customize",
         "/projects": "Projects",
       },
       placeholder: "Ask anything",
@@ -201,8 +201,11 @@ export const SKINS: Skin[] = [
       column: "768px",
       composerRadius: "28px",
       composerBg: "#ffffff",
-      composerShadow:
-        "0 2px 8px 0 rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024)",
+      // ChatGPT's own composer carries an 80px halo at 2.4% alpha. On an
+      // 8-bit display over a near-white ground that renders as visible rings
+      // rather than as a glow, so this keeps the near shadow and drops the
+      // halo. Faithful is not worth a banded gradient.
+      composerShadow: "0 2px 6px rgb(0 0 0 / 0.05)",
       composerRing: "0 0 0 1px rgb(0 0 0 / 0.04)",
       composerPadding: "14px 18px",
       userBubble: "#e9e9e980",
@@ -749,7 +752,9 @@ function generateLabelCss(scope: string, labels: SkinLabels): string {
   const rules: string[] = [];
 
   for (const [href, text] of Object.entries(labels.sidebar ?? {})) {
-    const row = `${scope} .group\\/sidebar div:has(> a[href="${href}"]) .truncate`;
+    // `:has(.truncate)` disambiguates: the Perplexity logo is also an
+    // `a[href="/"]`, and only the labelled row has a label wrapper.
+    const row = `${scope} .group\\/sidebar div:has(> a[href="${href}"]):has(.truncate) .truncate`;
 
     rules.push(dedent`
       ${row} {

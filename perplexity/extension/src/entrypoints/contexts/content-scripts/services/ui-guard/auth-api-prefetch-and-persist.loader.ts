@@ -39,43 +39,44 @@ export default async function () {
       });
 
       /*
-       * Neither of these may take the extension down with it.
+       * Neither of these may take the extension down with it, and neither may
+       * hold it up.
        *
-       * This used to await both, so one failed request rejected the loader,
-       * which rejected `store:pluginGuards`, which every other loader depends
-       * on: no themes, no instant CSS, no plugins. And the org call is an
-       * enterprise endpoint, so a personal account is exactly the case where
-       * it does not come back.
+       * This used to await both. One failed request rejected the loader, which
+       * rejected `store:pluginGuards`, which every other loader depends on: no
+       * themes, no instant CSS, no plugins. And the org call is an enterprise
+       * endpoint, so a personal account is exactly the case where it does not
+       * come back.
        *
-       * The prefetch is an optimisation, not a gate. Both queries have live
-       * observers in store.loader.ts that write to the store the moment they
-       * do succeed, so a failure here costs a first paint of the defaults and
-       * nothing else.
+       * Wrapping them stopped the rejection but not the wait: the chain still
+       * sat behind two requests failing, which on a slow or blocked network is
+       * seconds of the settings panel showing nothing but a spinner.
+       *
+       * So nothing is awaited. Whatever the query cache already holds is used,
+       * defaults fill the rest, and the fetches run in the background. Both
+       * queries have live observers in store.loader.ts that write to the store
+       * the moment they land, so the only cost of not waiting is that the
+       * first frame shows the defaults.
        */
-      const [authDetail, authError] = await tryCatch(() =>
-        persistentQueryClient.queryClient.ensureQueryData(
-          pplxApiQueries.auth.detail(),
-        ),
-      );
+      const cache = persistentQueryClient.queryClient;
 
-      const [orgDetail, orgError] = await tryCatch(() =>
-        persistentQueryClient.queryClient.ensureQueryData(
-          pplxApiQueries.auth.orgStatus.detail(),
-        ),
-      );
-
-      if (authError != null || orgError != null) {
-        console.warn(
-          "[cplx] auth prefetch degraded, carrying on with defaults",
-          { authError, orgError },
-        );
-      }
+      void cache
+        .prefetchQuery(pplxApiQueries.auth.detail())
+        .catch(() => undefined);
+      void cache
+        .prefetchQuery(pplxApiQueries.auth.orgStatus.detail())
+        .catch(() => undefined);
 
       return {
-        // An empty session reads as signed out, which is the safe assumption.
-        authDetail: authDetail ?? ({} as PplxAuthSessionApiResponse),
+        // An empty session reads as signed out, which is the safe assumption
+        // until the real one arrives.
+        authDetail:
+          cache.getQueryData(pplxApiQueries.auth.detail().queryKey) ??
+          ({} as PplxAuthSessionApiResponse),
         // A personal account genuinely is not in an organisation.
-        orgDetail: orgDetail ?? { is_in_organization: false },
+        orgDetail:
+          cache.getQueryData(pplxApiQueries.auth.orgStatus.detail().queryKey) ??
+          { is_in_organization: false },
       };
     },
   });
