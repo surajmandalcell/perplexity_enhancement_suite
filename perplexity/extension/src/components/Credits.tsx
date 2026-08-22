@@ -37,7 +37,7 @@ export default function Credits() {
   return (
     <div className="x:flex x:flex-col x:gap-4">
       <div className="x:flex x:items-center x:gap-3">
-        <Logo className="x:size-9 x:text-foreground" />
+        <Logo className="x:size-7 x:text-foreground" />
         <div className="x:flex x:flex-col">
           <span className="x:text-sm x:font-medium">{PROJECT.name}</span>
           <span className="x:font-mono x:text-xs x:text-muted-foreground">

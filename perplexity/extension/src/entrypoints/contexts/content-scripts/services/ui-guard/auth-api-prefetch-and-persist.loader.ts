@@ -38,13 +38,44 @@ export default async function () {
         }
       });
 
-      return {
-        authDetail: await persistentQueryClient.queryClient.ensureQueryData(
+      /*
+       * Neither of these may take the extension down with it.
+       *
+       * This used to await both, so one failed request rejected the loader,
+       * which rejected `store:pluginGuards`, which every other loader depends
+       * on: no themes, no instant CSS, no plugins. And the org call is an
+       * enterprise endpoint, so a personal account is exactly the case where
+       * it does not come back.
+       *
+       * The prefetch is an optimisation, not a gate. Both queries have live
+       * observers in store.loader.ts that write to the store the moment they
+       * do succeed, so a failure here costs a first paint of the defaults and
+       * nothing else.
+       */
+      const [authDetail, authError] = await tryCatch(() =>
+        persistentQueryClient.queryClient.ensureQueryData(
           pplxApiQueries.auth.detail(),
         ),
-        orgDetail: await persistentQueryClient.queryClient.ensureQueryData(
+      );
+
+      const [orgDetail, orgError] = await tryCatch(() =>
+        persistentQueryClient.queryClient.ensureQueryData(
           pplxApiQueries.auth.orgStatus.detail(),
         ),
+      );
+
+      if (authError != null || orgError != null) {
+        console.warn(
+          "[cplx] auth prefetch degraded, carrying on with defaults",
+          { authError, orgError },
+        );
+      }
+
+      return {
+        // An empty session reads as signed out, which is the safe assumption.
+        authDetail: authDetail ?? ({} as PplxAuthSessionApiResponse),
+        // A personal account genuinely is not in an organisation.
+        orgDetail: orgDetail ?? { is_in_organization: false },
       };
     },
   });

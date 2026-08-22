@@ -96,6 +96,19 @@ export type SkinPalette = {
  */
 export type SkinDarkPalette = Partial<SkinPalette>;
 
+export type SkinLabels = {
+  /**
+   * Sidebar rows, keyed by the href of the invisible anchor that covers each
+   * one. The visible label is a sibling, so the href is the only stable way in.
+   */
+  sidebar?: Record<string, string>;
+  /**
+   * The composer's placeholder. Perplexity rotates three of them; the target
+   * apps show one, so the rotation goes with the rest.
+   */
+  placeholder?: string;
+};
+
 export type Skin = {
   id: SkinId;
   label: string;
@@ -121,7 +134,13 @@ export type Skin = {
    * a palette has no business changing what the buttons look like.
    */
   iconSet?: SkinIconSet;
-  /** Structural traits that no token can express. */
+  /** What the target app calls things. */
+  labels?: SkinLabels;
+  /**
+   * Structural traits no token can express. App skins only, for the same
+   * reason geometry is: three colour skins used to reposition the query and
+   * prepend a glyph to it, which is a layout change wearing a palette's name.
+   */
   extraCss?: string;
 };
 
@@ -153,6 +172,16 @@ export const SKINS: Skin[] = [
     swatch: ["#fcfcfc", "#0d0d0d"],
     scheme: "light",
     iconSet: "phosphor",
+    labels: {
+      sidebar: {
+        "/": "New chat",
+        "/computer/tasks": "Tasks",
+        "/computer/artifacts": "Canvas",
+        "/computer/connectors": "Customize ChatGPT",
+        "/projects": "Projects",
+      },
+      placeholder: "Ask anything",
+    },
     palette: {
       // Read off chatgpt.com's own custom properties in both schemes, not
       // sampled from a screenshot.
@@ -217,6 +246,16 @@ export const SKINS: Skin[] = [
     swatch: ["#faf9f5", "#d97757"],
     scheme: "light",
     iconSet: "material",
+    labels: {
+      sidebar: {
+        "/": "New chat",
+        "/computer/tasks": "Tasks",
+        "/computer/artifacts": "Artifacts",
+        "/computer/connectors": "Connectors",
+        "/projects": "Projects",
+      },
+      placeholder: "How can I help you today?",
+    },
     palette: {
       // #faf9f5 is a legacy marketing token the chat shell no longer reads.
       // The shell is #fcfcfb, and the warmth lives in the mid ramp.
@@ -693,6 +732,57 @@ function generateGeometryCss(p: SkinPalette): string {
 }
 
 /**
+ * Renames Perplexity's chrome to the target app's wording.
+ *
+ * Copying a layout means copying what it calls things: a sidebar reading
+ * Computer / Artifacts / Customize is Perplexity's regardless of its colours.
+ * Functional labels are left alone; this only renames navigation.
+ *
+ * The text is a real text node, so it cannot be edited from CSS. Collapsing it
+ * to `font-size: 0` and drawing the replacement in `::after` is the whole
+ * trick. The composer placeholder needs the other half of it: its three
+ * rotating lines are absolutely positioned, so zeroing the font collapses the
+ * container to nothing and the replacement never paints. There the children
+ * are hidden and the container keeps its own type.
+ */
+function generateLabelCss(scope: string, labels: SkinLabels): string {
+  const rules: string[] = [];
+
+  for (const [href, text] of Object.entries(labels.sidebar ?? {})) {
+    const row = `${scope} .group\\/sidebar div:has(> a[href="${href}"]) .truncate`;
+
+    rules.push(dedent`
+      ${row} {
+        font-size: 0 !important;
+      }
+
+      ${row}::after {
+        content: "${text.replace(/"/g, '\\"')}";
+        font-size: 14px;
+      }
+    `);
+  }
+
+  if (labels.placeholder) {
+    const box = `${scope} [data-ask-input-container="true"] .pointer-events-none.select-none`;
+
+    rules.push(dedent`
+      ${box} > * {
+        display: none !important;
+      }
+
+      ${box}::after {
+        content: "${labels.placeholder.replace(/"/g, '\\"')}";
+        font-size: 16px;
+        line-height: 1.5;
+      }
+    `);
+  }
+
+  return rules.join("\n");
+}
+
+/**
  * Swaps Perplexity's icons for the target app's.
  *
  * Perplexity draws every icon from an inline SVG sprite of 649 Tabler symbols,
@@ -776,7 +866,8 @@ export function generateSkinCss(
     // Answer/Links tabs would be taking away a feature to change a palette.
     isApp ? `${scope} {\n${appChromeCss}\n}` : "",
     skin.iconSet ? generateIconCss(scope, skin.iconSet) : "",
-    skin.extraCss ? `${scope} {\n${skin.extraCss}\n}` : "",
+    skin.labels ? generateLabelCss(scope, skin.labels) : "",
+    isApp && skin.extraCss ? `${scope} {\n${skin.extraCss}\n}` : "",
   ]
     .filter(Boolean)
     .join("\n");

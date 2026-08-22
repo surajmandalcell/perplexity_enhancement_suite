@@ -274,4 +274,43 @@ describe("skins", () => {
     expect(instant).toContain("--bg-base: #fcfcfb");
     expect(instant).toContain("html[data-color-scheme=\"dark\"] body");
   });
+
+  it("renames the chrome to the target app's wording", () => {
+    // Copying a layout means copying what it calls things. A sidebar reading
+    // Computer / Artifacts / Customize is Perplexity's whatever its colours.
+    const chatgpt = generateSkinCss("chatgpt");
+
+    expect(chatgpt).toContain('a[href="/computer/artifacts"]');
+    expect(chatgpt).toContain('content: "Canvas"');
+    expect(chatgpt).toContain('content: "Customize ChatGPT"');
+    expect(chatgpt).toContain('content: "Ask anything"');
+
+    const claude = generateSkinCss("claude");
+
+    // Claude has its own Artifacts, so that one keeps its name.
+    expect(claude).toContain('content: "Artifacts"');
+    expect(claude).toContain('content: "How can I help you today?"');
+  });
+
+  it("collapses a sidebar label but hides the placeholder's children", () => {
+    // Two different mechanics, and using the wrong one is silent. The
+    // placeholder's three rotating lines are absolutely positioned, so zeroing
+    // the font collapses the container to nothing and the replacement never
+    // paints.
+    const css = generateSkinCss("chatgpt");
+
+    expect(css).toMatch(/\.truncate \{\s*font-size: 0 !important;/);
+    expect(css).toMatch(/select-none > \* \{\s*display: none !important;/);
+  });
+
+  it("leaves a colour skin's wording and structure alone", () => {
+    // Three colour skins used to ship extraCss that repositioned the query and
+    // prepended a glyph to it, which is a layout change wearing a palette's
+    // name.
+    const css = generateSkinCss("solarized");
+
+    expect(css).not.toContain("content:");
+    expect(css).not.toContain("padding-inline-start");
+    expect(css).not.toContain("data-cplx-component");
+  });
 });

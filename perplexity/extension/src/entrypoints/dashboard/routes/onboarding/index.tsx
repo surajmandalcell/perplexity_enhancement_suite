@@ -149,7 +149,7 @@ function FirstStep({ hasCompletedOnboarding }: StepComponentProps) {
         <div className="x:relative x:before:absolute x:before:right-8 x:before:bottom-8 x:before:-z-30 x:before:h-[280px] x:before:w-[280px] x:before:animate-[blob_35s_ease-in-out_infinite_reverse] x:before:bg-primary/2 x:before:opacity-30 x:before:blur-2xl x:before:content-[''] x:md:before:right-12 x:md:before:bottom-12 x:md:before:h-[360px] x:md:before:w-[360px]">
           <div className="x:group x:relative x:z-0 x:mt-8 x:flex x:flex-col x:place-items-center x:transition-all x:before:absolute x:before:top-1/2 x:before:left-1/2 x:before:h-[360px] x:before:w-[360px] x:before:-translate-x-1/2 x:before:-translate-y-1/2 x:before:rounded-full x:before:bg-linear-to-b x:before:from-primary/8 x:before:to-transparent x:before:opacity-30 x:before:blur-3xl x:before:duration-700 x:before:ease-out x:before:content-[''] x:group-hover:before:scale-110 x:group-hover:before:opacity-35 x:after:absolute x:after:top-1/2 x:after:left-1/2 x:after:-z-20 x:after:h-[520px] x:after:w-[520px] x:after:-translate-x-1/2 x:after:-translate-y-1/2 x:after:animate-[blob_28s_ease-in-out_infinite] x:after:bg-primary/3 x:after:opacity-25 x:after:blur-3xl x:after:duration-10000 x:after:ease-in-out x:after:content-[''] x:md:before:h-[440px] x:md:before:w-[440px] x:md:after:h-[640px] x:md:after:w-[640px] x:lg:mt-0 x:lg:mb-0">
             <Logo
-              className="x:relative x:z-10 x:mx-auto x:size-32 x:text-foreground x:md:size-48"
+              className="x:relative x:z-10 x:mx-auto x:size-20 x:text-foreground x:md:size-28"
               primary="var(--primary)"
             />
           </div>

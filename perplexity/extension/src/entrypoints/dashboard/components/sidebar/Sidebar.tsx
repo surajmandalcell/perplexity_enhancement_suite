@@ -10,7 +10,7 @@ export default function Sidebar() {
   return (
     <div className="x:flex x:h-full x:min-h-0 x:flex-col x:bg-[var(--dw-bg-elevated)]">
       <div className="x:flex x:items-center x:gap-2.5 x:px-3 x:py-3.5">
-        <Logo className="x:size-[22px] x:shrink-0" />
+        <Logo className="x:size-[18px] x:shrink-0" />
         <span className="x:truncate x:text-[13px] x:font-semibold x:tracking-[-0.01em]">
           Enhancement Suite
         </span>
