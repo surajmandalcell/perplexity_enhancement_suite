@@ -44,10 +44,10 @@ describe("hideable elements", () => {
   });
 
   it("emits only what was asked for, and nothing for an unknown key", () => {
-    const css = generateHiddenElementsCss(["sidebarProjects"]);
+    const css = generateHiddenElementsCss(["relatedQuestions"]);
 
-    expect(css).toContain('a[href="/projects"]');
-    expect(css).not.toContain("/computer/tasks");
+    expect(css).toContain(".border-t.border-subtlest");
+    expect(css).not.toContain("tablist");
 
     expect(
       generateHiddenElementsCss(["nope" as HideableElementKey]),

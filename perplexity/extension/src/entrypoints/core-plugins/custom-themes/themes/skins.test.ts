@@ -258,4 +258,20 @@ describe("skins", () => {
     expect(css).toContain("--skin-composer-radius:");
     expect(css).toContain("--pplx-answer:");
   });
+
+  it("emits a pre-paint copy that needs no runtime attribute", () => {
+    // This is the whole fix for the flash. The ordinary build is scoped to
+    // body[data-cplx-skin="<id>"], and that attribute is written by an async
+    // loader after a storage read, so the stylesheet could be in the document
+    // before first paint and still match nothing.
+    const scoped = generateSkinCss("claude");
+    const instant = generateSkinCss("claude", { scopeless: true });
+
+    expect(scoped).toContain('body[data-cplx-skin="claude"]');
+    expect(instant).not.toContain("data-cplx-skin");
+
+    // Same palette either way; only the selector changes.
+    expect(instant).toContain("--bg-base: #fcfcfb");
+    expect(instant).toContain("html[data-color-scheme=\"dark\"] body");
+  });
 });

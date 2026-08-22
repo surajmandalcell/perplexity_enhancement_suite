@@ -731,12 +731,29 @@ function generateIconCss(scope: string, set: SkinIconSet): string {
     .join("\n");
 }
 
-export function generateSkinCss(id: string): string {
+/**
+ * @param scopeless
+ * Emit the skin against plain `body` rather than
+ * `body[data-cplx-skin="<id>"]`.
+ *
+ * The attribute exists so a skin cannot leak into a page the reader has
+ * switched away from, and it is set by an async loader. That is precisely why
+ * the page flashed: the stylesheet could be in the document before first paint
+ * and still do nothing, because the selector it needs does not match until a
+ * storage read has resolved.
+ *
+ * The pre-paint copy therefore carries no attribute. It is only injected when
+ * that theme is the active one, so there is nothing for it to leak into.
+ */
+export function generateSkinCss(
+  id: string,
+  { scopeless = false }: { scopeless?: boolean } = {},
+): string {
   const skin = getSkin(id);
 
   if (skin?.palette == null) return "";
 
-  const scope = `body[data-cplx-skin="${skin.id}"]`;
+  const scope = scopeless ? "body" : `body[data-cplx-skin="${skin.id}"]`;
 
   // The extension owns html[data-color-scheme], and Perplexity reads it too,
   // so keying the dark block off it keeps the skin in step with the page

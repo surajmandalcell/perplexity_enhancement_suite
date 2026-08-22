@@ -36,12 +36,13 @@ type ColorPaletteForAccent = Parameters<typeof generateAccentColorOverrides>[0];
 
 export function generateThemeData(
   data: z.input<typeof ThemeFormSchema>,
+  { scopeless = false }: { scopeless?: boolean } = {},
 ): ThemeDataResult {
   const cssParts: string[] = [];
   let displayBannerColors: string[] = [];
 
   // First, so an accent or a hand-written rule can still override it.
-  const skinCss = generateSkinCss(data.skinId ?? "none");
+  const skinCss = generateSkinCss(data.skinId ?? "none", { scopeless });
 
   if (skinCss) {
     cssParts.push(skinCss);
