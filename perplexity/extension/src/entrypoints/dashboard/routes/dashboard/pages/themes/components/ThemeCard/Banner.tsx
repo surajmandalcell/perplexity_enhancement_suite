@@ -48,7 +48,7 @@ export default function ThemeCardBanner({ theme }: ThemeCardBannerProps) {
  * Accent pairs are stored as bare oklch components ("44% 0.13 255"), skins as
  * ordinary CSS colours. Only the former needs wrapping.
  */
-function toCss(color: string): string {
+export function toCss(color: string): string {
   return /^[\d.]+%/.test(color.trim()) ? `oklch(${color})` : color;
 }
 

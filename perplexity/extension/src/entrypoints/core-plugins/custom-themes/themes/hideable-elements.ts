@@ -15,7 +15,7 @@ export type HideableElementKey =
   | "sidebar"
   | "relatedQuestions"
   | "messageActions"
-  | "sources"
+  | "answerTabs"
   | "homeWidgets"
   | "discoverNav"
   | "promoBanners"
@@ -41,11 +41,10 @@ export const HIDEABLE_ELEMENTS: Record<HideableElementKey, HideableElement> = {
   relatedQuestions: {
     label: "Related questions",
     description: "Follow-up suggestions under the last answer",
+    // Read off a live thread. The block is the last child of the turn column
+    // and is the only thing in it carrying a top rule.
     css: dedent`
-      body[location="thread"]
-        [data-cplx-component="message-block"]:last-of-type
-        [data-cplx-component="message-block-footer"]
-        + .mt-md:has(> .border-subtlest.ring-subtlest.divide-subtlest) {
+      .max-w-threadContentWidth > .border-t.border-subtlest {
         display: none !important;
       }
     `,
@@ -57,11 +56,12 @@ export const HIDEABLE_ELEMENTS: Record<HideableElementKey, HideableElement> = {
       [data-cplx-component="message-block-footer"] { display: none !important; }
     `,
   },
-  sources: {
-    label: "Source cards",
-    description: "The row of source tiles above each answer",
+  answerTabs: {
+    label: "Answer tabs",
+    description: "The Answer / Links / Images row above each answer",
     css: dedent`
-      .gap-sm.grid.grid-cols-4.md\\:px-0 { display: none !important; }
+      [role="tablist"],
+      .hideScroll:has(> [role="tablist"]) { display: none !important; }
     `,
   },
   homeWidgets: {

@@ -78,12 +78,14 @@ describe("skins", () => {
   });
 
   it("keeps the column widths the research verified", () => {
-    // These were wrong in the first pass: Claude is 768 not 672, Gemini 760
-    // not 660, Grok 704 not 752. Pinning them stops a plausible-looking
-    // number drifting back in.
+    // Pinned so a plausible-looking number cannot drift back in.
+    //
+    // Claude is 736, not the 768 an earlier pass recorded: measured on a live
+    // thread, the answer column is 736px and only the composer is 768px. This
+    // token drives the message column, so it takes the narrower of the two.
     const expected: Record<string, string> = {
       chatgpt: "768px",
-      claude: "768px",
+      claude: "736px",
       gemini: "760px",
       grok: "704px",
       boysenberry: "768px",
@@ -114,5 +116,51 @@ describe("skins", () => {
       expect(getSkin(skin.id)?.label).toBe(skin.label);
     }
     expect(getSkin("nope")).toBeUndefined();
+  });
+
+  it("repaints every accent token, not only the foreground one", () => {
+    // Perplexity fills primary buttons from --accent-bg-strong and tints
+    // selections from --accent-bg-selection. Overriding only
+    // --accent-fg-primary left the submit button teal under every skin, which
+    // is most of why a skin used to read as "same page, new colours".
+    const css = generateSkinCss("claude");
+
+    for (const token of [
+      "--accent-fg-primary",
+      "--accent-fg-secondary",
+      "--accent-bg-strong",
+      "--accent-bg-soft",
+      "--accent-bg-subtle",
+      "--accent-bg-selection",
+      "--accent-border-focus",
+      "--accent-border-strong",
+      "--border",
+      "--pplx-answer",
+    ]) {
+      expect(css).toContain(`${token}:`);
+    }
+
+    expect(css).not.toContain("#016a71");
+  });
+
+  it("marks only the two measured clones as app skins", () => {
+    // The chrome rules ride on this flag. A colour skin picking it up would
+    // start hiding the Answer/Links tabs, which is removing a feature to
+    // change a palette.
+    //
+    // Asserting the flag rather than the emitted CSS is deliberate: `?inline`
+    // imports resolve to an empty string under vitest, so a check on the
+    // stylesheet's text would pass whether or not it was wired up. The live
+    // page is what proves the CSS lands.
+    const app = SKINS.filter((skin) => skin.kind === "app").map((s) => s.id);
+
+    expect(app).toEqual(["chatgpt", "claude"]);
+  });
+
+  it("keeps ChatGPT's fill separate from its link colour", () => {
+    const css = generateSkinCss("chatgpt");
+
+    expect(css).toContain("--accent-fg-primary: #2964aa");
+    expect(css).toContain("--accent-bg-strong: #0d0d0d");
   });
 });

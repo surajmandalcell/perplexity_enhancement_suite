@@ -1,0 +1,118 @@
+/*
+ * What separates an app skin from a recolour.
+ *
+ * A colour skin repaints Perplexity. An app skin has to also remove the parts
+ * of Perplexity that the target product does not have, and reshape the parts
+ * it does. Selectors here were read off a live thread rather than guessed:
+ *
+ *   [role="tablist"]                 Answer / Links / Images / Steps bar
+ *   [data-ask-input-container]       the composer shell, class bg-base rounded-2xl
+ *   .max-w-threadContentWidth        the 720px turn column
+ *   .border-t.border-subtlest.pt-5   the related-questions block
+ *   [data-renderer="lm"]             the answer body, a .prose element
+ *   .group/sidebar, .w-sideBarWidth  the 240px rail and its spacer
+ *
+ * Everything is additive. A selector going stale leaves that piece looking
+ * like Perplexity, never a broken page.
+ */
+
+/* ---- Chrome the target apps do not have ---- */
+
+/* The Answer / Links / Images tabs, and the row that scrolls them. */
+[role="tablist"],
+.hideScroll:has(> [role="tablist"]) {
+  display: none !important;
+}
+
+/* Follow-up suggestions under the last answer. */
+.max-w-threadContentWidth > .border-t.border-subtlest {
+  display: none !important;
+}
+
+/* The "Completed N steps" disclosure. Perplexity shows its work; a plain chat
+   app has no work to show. */
+.max-w-threadContentWidth button.reset[aria-expanded] {
+  display: none !important;
+}
+
+/* ---- The composer ---- */
+
+[data-ask-input-container="true"] {
+  border-radius: var(--skin-composer-radius, 24px) !important;
+  background: var(--skin-composer-bg, var(--bg-raised)) !important;
+  box-shadow:
+    var(--skin-composer-ring, none),
+    var(--skin-composer-shadow, none) !important;
+  backdrop-filter: var(--skin-composer-blur, none);
+  border-color: transparent !important;
+}
+
+/*
+ * One edge, not two.
+ *
+ * Perplexity builds the composer as a rounded container carrying a border,
+ * around an inner row that carries another. Skinning the outer one and leaving
+ * the inner one is what drew two outlines around the input after a theme
+ * change. The inner one is several levels down, so this reaches every
+ * structural descendant rather than the first two levels.
+ *
+ * It clears border-colour, not border-width: the width is holding real space,
+ * and zeroing it would shift the input by a fraction of a pixel per edge.
+ * Controls are excluded, or the composer's own buttons lose their outlines.
+ */
+[data-ask-input-container="true"]
+  :is(div, span, form, fieldset):not([class*="button"]) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Only the outermost wrappers give up their ground; an attachment chip deeper
+   in still needs one. */
+[data-ask-input-container="true"] > div,
+[data-ask-input-container="true"] > div > div {
+  background: transparent !important;
+}
+
+/*
+ * Perplexity stacks decorative layers behind the input: a pill that paints the
+ * ground and a second one that carries the focus glow. Both are absolutely
+ * positioned and both are `rounded-full`, so a skin that sets a 20px shell
+ * leaves a stadium-shaped ghost behind a rounded rectangle. They follow the
+ * shell's radius instead, and stop drawing edges of their own.
+ */
+[data-ask-input-container="true"] div[class*="absolute"] {
+  border-radius: inherit !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ---- The turn column ---- */
+
+.max-w-threadContentWidth {
+  max-width: var(--skin-col, var(--thread-content-width)) !important;
+}
+
+/* The answer body reads the skin's face and rhythm rather than Perplexity's. */
+[data-renderer="lm"] {
+  font-family: var(--pplx-answer) !important;
+  font-size: var(--skin-answer-size, 16px);
+  line-height: var(--skin-answer-leading, 1.65);
+}
+
+/* ---- The sidebar ---- */
+
+.w-sideBarWidth,
+.group\/sidebar {
+  width: var(--skin-sidebar-width, 240px) !important;
+}
+
+.group\/sidebar {
+  background: var(--skin-sidebar-bg, var(--surface-underlay)) !important;
+}
+
+/* A pill and a slab are the difference between two apps at a glance, and
+   neither is a colour. */
+.group\/sidebar a,
+.group\/sidebar [role="button"] {
+  border-radius: var(--skin-nav-radius, 8px);
+}

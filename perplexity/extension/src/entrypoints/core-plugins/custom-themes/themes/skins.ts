@@ -1,5 +1,6 @@
 import dedent from "dedent";
 
+import appChromeCss from "@/entrypoints/core-plugins/custom-themes/themes/assets/skins/_app-chrome.css?inline";
 import skinBaseCss from "@/entrypoints/core-plugins/custom-themes/themes/assets/skins/_skin-base.css?inline";
 
 export type SkinId =
@@ -33,6 +34,13 @@ export type SkinPalette = {
   ink: string;
   sans: string;
   mono: string;
+  /** Reading face for the answer body, when the skin sets one. */
+  serif?: string;
+  /**
+   * Fill for a primary button, where the app's action colour is not its text
+   * accent. ChatGPT links in blue but fills its send button in near-black.
+   */
+  accentFill?: string;
   /** --thread-content-width. */
   column: string;
   /** Only set where the target app is meaningfully different from 16px. */
@@ -85,6 +93,12 @@ export type Skin = {
   id: SkinId;
   label: string;
   description: string;
+  /**
+   * "colour" repaints and stops there. "app" also moves, hides and reshapes
+   * Perplexity's own chrome so the page reads as the other product rather
+   * than as Perplexity wearing its palette.
+   */
+  kind: "colour" | "app";
   /** Page tone, then accent. */
   swatch: [string, string];
   /**
@@ -113,6 +127,7 @@ export type Skin = {
 export const SKINS: Skin[] = [
   {
     id: "none",
+    kind: "colour",
     label: "Perplexity",
     description: "Leave the page as it comes",
     swatch: ["#fdfbfa", "#016a71"],
@@ -120,93 +135,107 @@ export const SKINS: Skin[] = [
   },
   {
     id: "chatgpt",
+    kind: "app",
     label: "ChatGPT",
     description: "Near-white, hairlines, a grey bubble for your turn",
     swatch: ["#fcfcfc", "#0d0d0d"],
     scheme: "light",
     palette: {
+      // Read off chatgpt.com's own custom properties in both schemes, not
+      // sampled from a screenshot.
       ground: "#fcfcfc",
       raised: "#ffffff",
       underlay: "#f9f9f9",
       text: "#0d0d0d",
       accent: "#2964aa",
-      ink: "#0d0d0d",
+      // Links are blue, the send button is near-black. One accent could not
+      // say both.
+      accentFill: "#0d0d0d",
+      ink: "#000000",
       sans: 'ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif',
       mono: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
       column: "768px",
       composerRadius: "28px",
-      userBubble: "rgb(233 233 233 / 0.5)",
+      composerBg: "#ffffff",
+      composerShadow: "0 2px 6px rgb(0 0 0 / 0.05)",
+      composerRing: "0 0 0 1px rgb(0 0 0 / 0.1)",
+      composerPadding: "14px 18px",
+      userBubble: "#e9e9e980",
       userPadding: "10px 16px",
       userMaxWidth: "70%",
-      turnGap: "16px",
-      userCornerShape: "superellipse(0.98)",
       userRadius: "22px",
+      // Chrome-only. ChatGPT's bubble is a squircle, and at 22px the
+      // difference from a plain arc is visible.
+      userCornerShape: "superellipse(0.98)",
+      turnGap: "16px",
       sidebarWidth: "260px",
       navRadius: "8px",
       answerLeading: "1.75",
-      composerPadding: "16px 20px",
     },
     darkPalette: {
-      ground: "#212121",
-      raised: "#303030",
+      ground: "#000000",
+      raised: "#2f2f2f",
       underlay: "#181818",
-      text: "#ececec",
+      text: "#ffffff",
       accent: "#7ab7ff",
+      accentFill: "#ffffff",
       ink: "#ffffff",
-      userBubble: "rgb(255 255 255 / 0.08)",
+      composerBg: "#212121",
+      composerShadow: "none",
+      composerRing: "0 0 0 1px rgb(255 255 255 / 0.15)",
+      userBubble: "#323232d9",
     },
   },
   {
     id: "claude",
+    kind: "app",
     label: "Claude",
     description: "Warm paper, terracotta accent, answers set in a serif",
-    swatch: ["#fcfcfb", "#d97757"],
+    swatch: ["#faf9f5", "#d97757"],
     scheme: "light",
     palette: {
-      ground: "#fcfcfb",
+      ground: "#faf9f5",
       raised: "#ffffff",
-      underlay: "#f9f9f7",
-      text: "#0b0b0b",
+      underlay: "#f0eee6",
+      text: "#141413",
       accent: "#d97757",
       ink: "#141413",
       sans: 'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+      serif: 'ui-serif, Georgia, "Times New Roman", Times, serif',
       mono: "ui-monospace, SFMono-Regular, Menlo, monospace",
-      column: "768px",
+      // Measured on a live thread: the answer column is 736px and the
+      // composer is the wider of the two at 768px.
+      column: "736px",
       composerRadius: "20px",
       composerShadow:
         "0 0 0 1px rgb(20 20 19 / 0.06), 0 4px 24px rgb(20 20 19 / 0.04)",
-      userBubble: "rgb(11 11 11 / 0.05)",
+      composerPadding: "16px 20px",
+      userBubble: "rgb(20 20 19 / 0.05)",
       userPadding: "12px 16px",
       userMaxWidth: "85%",
-      turnGap: "24px",
       userRadius: "12px",
+      turnGap: "24px",
       sidebarWidth: "260px",
       answerFamily: "serif",
       answerLeading: "1.75",
-      composerPadding: "16px 20px",
     },
     darkPalette: {
-      ground: "#262624",
-      raised: "#30302e",
-      underlay: "#1f1e1c",
-      text: "#ece8e0",
-      accent: "#e0785a",
+      // Measured on claude.ai in dark: the page is #151515 and every raised
+      // surface, composer included, is #20201f.
+      ground: "#151515",
+      raised: "#20201f",
+      underlay: "#121211",
+      text: "#f5f4ef",
+      accent: "#d97757",
       ink: "#ffffff",
-      userBubble: "rgb(255 255 255 / 0.06)",
+      composerBg: "#20201f",
       composerShadow: "0 4px 24px rgb(0 0 0 / 0.35)",
+      userBubble: "rgb(255 255 255 / 0.05)",
     },
-    // The serif is the signature. anthropic-serif is not redistributable, so
-    // this lands on Georgia, which is what Claude's own stack falls back to.
-    extraCss: dedent`
-      div[id*="markdown-content-"] .prose {
-        font-family: Georgia, "Times New Roman", Times, serif;
-        font-size: 1.02em;
-        line-height: 1.72;
-      }
-    `,
   },
   {
     id: "copilot",
+    kind: "colour",
     label: "Copilot",
     description: "Warm stone and caramel, an inset slab, glowing elevation",
     swatch: ["#f8f4f1", "#ca7d36"],
@@ -262,6 +291,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "gemini",
+    kind: "colour",
     label: "Gemini",
     description: "Material surfaces, blue accent, elevation over borders",
     swatch: ["#fdfcfc", "#0b57d0"],
@@ -300,6 +330,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "grok",
+    kind: "colour",
     label: "Grok",
     description: "Dense 15px type and a blurred lozenge composer",
     swatch: ["#fcfcfc", "#050505"],
@@ -340,6 +371,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "mistral",
+    kind: "colour",
     label: "Mistral",
     description: "Cream ramp, one hot orange, a composer that floats",
     swatch: ["#fbfbf8", "#fa500f"],
@@ -380,6 +412,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "deepseek",
+    kind: "colour",
     label: "DeepSeek",
     description: "14px type in a wide column, hairlines, one blue",
     swatch: ["#ffffff", "#3964fe"],
@@ -420,6 +453,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "solarized",
+    kind: "colour",
     label: "Solarized",
     description: "Cream ground, monospaced body, low contrast on purpose",
     swatch: ["#fdf6e3", "#268bd2"],
@@ -476,6 +510,7 @@ export const SKINS: Skin[] = [
   },
   {
     id: "boysenberry",
+    kind: "colour",
     label: "Boysenberry",
     description: "Plum and pink, after t3.chat",
     swatch: ["#f2e1f4", "#e33f86"],
@@ -532,37 +567,70 @@ function alpha(color: string, value: number) {
 
 function generatePaletteCss(p: SkinPalette): string {
   return dedent`
+    /* Grounds and surfaces. */
     --bg-base: ${p.ground};
-    --bg-raised: ${p.raised};
     --surface-base: ${p.ground};
+    --bg-raised: ${p.raised};
     --surface-raised: ${p.raised};
     --surface-underlay: ${p.underlay};
     --bg-soft: ${alpha(p.ink, 0.07)};
     --bg-subtle: ${alpha(p.ink, 0.035)};
+    --bg-inverse: ${p.text};
+    --surface-inverse: ${p.text};
+    --bg-backdrop: ${alpha(p.ink, 0.45)};
 
+    /* Text. */
     --fg-primary: ${p.text};
     --fg-secondary: ${alpha(p.text, 0.65)};
     --fg-tertiary: ${alpha(p.text, 0.5)};
+    --fg-disabled: ${alpha(p.text, 0.3)};
     --fg-inverse: ${p.ground};
 
+    /*
+     * Every accent token, not just the foreground one. Perplexity fills its
+     * primary buttons from --accent-bg-strong and tints selections from
+     * --accent-bg-selection; leaving those alone left the submit button and
+     * every active state in Perplexity's teal no matter what the skin said,
+     * which is most of why a skin used to read as "same page, new colours".
+     */
     --accent-fg-primary: ${p.accent};
-    --primary: ${p.accent};
-    --ring: ${p.accent};
+    --accent-fg-secondary: ${alpha(p.accent, 0.65)};
+    --accent-bg-strong: ${p.accentFill ?? p.accent};
+    --accent-bg-soft: ${alpha(p.accent, 0.09)};
+    --accent-bg-subtle: ${alpha(p.accent, 0.055)};
+    --accent-bg-selection: ${alpha(p.accent, 0.24)};
+    --accent-border-focus: ${p.accent};
+    --accent-border-strong: ${p.accent};
+    --accent-border-subtle: ${alpha(p.accent, 0.055)};
 
+    /* Borders. --border is the one most of the page actually reads. */
+    --border: ${alpha(p.ink, 0.1)};
     --border-soft: ${alpha(p.ink, 0.07)};
     --border-medium: ${alpha(p.ink, 0.14)};
     --border-focus: ${alpha(p.ink, 0.2)};
     --border-heavy: ${p.text};
+    --border-inverse: ${p.ground};
 
     --thread-content-width: ${p.column};
 
+    /*
+     * --pplx-answer is the hook the answer body actually reads; --pplx-serif
+     * alone does nothing when the reader has the sans answer font selected.
+     * Setting all four means the skin decides the reading face rather than
+     * the user's Perplexity preference.
+     */
     --pplx-sans: ${p.sans};
     --pplx-mono: ${p.mono};
+    --pplx-serif: ${p.serif ?? p.sans};
+    --pplx-answer: ${p.answerFamily === "serif" ? (p.serif ?? "ui-serif, Georgia, serif") : p.sans};
 
+    /* Consumed by _skin-base.css. */
     --skin-composer-radius: ${p.composerRadius};
     --skin-composer-bg: ${p.composerBg ?? p.raised};
     --skin-composer-shadow: ${p.composerShadow ?? "none"};
     --skin-composer-blur: ${p.composerBackdrop ?? "none"};
+    --skin-composer-padding: ${p.composerPadding ?? "12px 16px"};
+    --skin-composer-ring: ${p.composerRing ?? "none"};
     --skin-user-bubble: ${p.userBubble};
     --skin-user-radius: ${p.userRadius};
     --skin-user-padding: ${p.userPadding};
@@ -573,12 +641,8 @@ function generatePaletteCss(p: SkinPalette): string {
     --skin-sidebar-width: ${p.sidebarWidth ?? "240px"};
     --skin-sidebar-bg: ${p.sidebarBg ?? p.underlay};
     --skin-nav-radius: ${p.navRadius ?? "8px"};
-    --skin-answer-family: ${p.answerFamily === "serif" ? "var(--skin-serif)" : "var(--pplx-sans)"};
     --skin-answer-size: ${p.answerSize ?? "16px"};
     --skin-answer-leading: ${p.answerLeading ?? "1.65"};
-    --skin-composer-padding: ${p.composerPadding ?? "12px 16px"};
-    --skin-composer-ring: ${p.composerRing ?? "none"};
-    --skin-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
     background: ${p.ground};
     color: ${p.text};
@@ -606,6 +670,9 @@ export function generateSkinCss(id: string): string {
     skinBaseCss,
     `${scope} {\n${generatePaletteCss(skin.palette)}\n}`,
     dark ? `${darkScope} {\n${generatePaletteCss(dark)}\n}` : "",
+    // Only an app skin moves and removes things. A colour skin that hid the
+    // Answer/Links tabs would be taking away a feature to change a palette.
+    skin.kind === "app" ? `${scope} {\n${appChromeCss}\n}` : "",
     skin.extraCss ? `${scope} {\n${skin.extraCss}\n}` : "",
   ]
     .filter(Boolean)

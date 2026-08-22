@@ -1,5 +1,7 @@
 import { Tabs, TabContent, TabsList, TabTrigger } from "@/components/ui/tabs";
+import { getSkin } from "@/entrypoints/core-plugins/custom-themes/themes/skins";
 import type { Theme } from "@/entrypoints/core-plugins/custom-themes/themes/theme.types";
+import CompactThemeCard from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/ThemeCard/CompactThemeCard";
 import ThemeCard from "@/entrypoints/dashboard/routes/dashboard/pages/themes/components/ThemeCard/ThemeCard";
 import { useViewport } from "@/hooks/useViewport";
 
@@ -33,6 +35,25 @@ export function ThemeSections({
   );
 }
 
+
+/**
+ * A built-in theme is either a palette or a whole other product's layout.
+ * Those are not the same decision, so they are not the same control: the
+ * palettes sit in one dense row of swatches, and the skins that rebuild the
+ * page get a card each with a preview of what they actually do.
+ */
+function splitBuiltIns(themes: Theme[]) {
+  const colour: Theme[] = [];
+  const app: Theme[] = [];
+
+  for (const theme of themes) {
+    const skin = getSkin(theme.config.skinId);
+    (skin?.kind === "app" ? app : colour).push(theme);
+  }
+
+  return { colour, app };
+}
+
 function ThemesGrid({
   themes,
   type,
@@ -44,6 +65,17 @@ function ThemesGrid({
     <div className="x:grid x:grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] x:gap-4">
       {themes.map((theme) => (
         <ThemeCard key={theme.id} theme={theme} type={type} />
+      ))}
+    </div>
+  );
+}
+
+
+function ColourRow({ themes }: { themes: Theme[] }) {
+  return (
+    <div className="x:grid x:grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] x:gap-2">
+      {themes.map((theme) => (
+        <CompactThemeCard key={theme.id} theme={theme} />
       ))}
     </div>
   );
@@ -69,7 +101,7 @@ function MobileThemeSections({
 
       {builtInThemes.length > 0 && (
         <TabContent value="built-in" className="x:mt-4">
-          <ThemesGrid themes={builtInThemes} type="built-in" />
+          <BuiltInPanes themes={builtInThemes} />
         </TabContent>
       )}
 
@@ -88,10 +120,24 @@ function MobileThemeSections({
   );
 }
 
+
+function BuiltInPanes({ themes }: { themes: Theme[] }) {
+  const { colour, app } = splitBuiltIns(themes);
+
+  return (
+    <div className="x:flex x:flex-col x:gap-5">
+      {colour.length > 0 && <ColourRow themes={colour} />}
+      {app.length > 0 && <ThemesGrid themes={app} type="built-in" />}
+    </div>
+  );
+}
+
 function DesktopThemeSections({
   builtInThemes,
   localThemes,
 }: ThemeSectionsProps) {
+  const { colour, app } = splitBuiltIns(builtInThemes);
+
   return (
     <div className="x:flex x:flex-col x:gap-8">
       {localThemes.length > 0 && (
@@ -101,12 +147,24 @@ function DesktopThemeSections({
         </section>
       )}
 
-      {builtInThemes.length > 0 && (
+      {colour.length > 0 && (
         <section>
           <h2 className="x:mb-3 x:text-sm x:font-semibold x:tracking-wide x:text-muted-foreground x:uppercase">
-            Built in
+            Colour
           </h2>
-          <ThemesGrid themes={builtInThemes} type="built-in" />
+          <ColourRow themes={colour} />
+        </section>
+      )}
+
+      {app.length > 0 && (
+        <section>
+          <h2 className="x:mb-1 x:text-sm x:font-semibold x:tracking-wide x:text-muted-foreground x:uppercase">
+            Full skins
+          </h2>
+          <p className="x:mb-3 x:text-[12px] x:text-[var(--dw-text-tertiary)]">
+            These move and hide Perplexity&apos;s own chrome, not just its colours.
+          </p>
+          <ThemesGrid themes={app} type="built-in" />
         </section>
       )}
 
