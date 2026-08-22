@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  MATERIAL_ICONS,
+  PHOSPHOR_ICONS,
+} from "@/entrypoints/core-plugins/custom-themes/themes/skin-icons";
+import {
   generateSkinCss,
   getSkin,
   SKINS,
@@ -162,5 +166,48 @@ describe("skins", () => {
 
     expect(css).toContain("--accent-fg-primary: #2964aa");
     expect(css).toContain("--accent-bg-strong: #0d0d0d");
+  });
+
+  it("selects the icon symbol through any namespace", () => {
+    // The single most important character in the icon CSS. 79 of the 80 <use>
+    // elements on a thread carry href in the XLink namespace, so `[href=...]`
+    // matches one icon out of eighty and reads, in the source, exactly like a
+    // rule that works.
+    const css = generateSkinCss("claude");
+
+    expect(css).toContain('use[*|href="#pplx-icon-copy"]');
+    expect(css).not.toContain('use[href="#pplx-icon-copy"]');
+  });
+
+  it("masks in currentColor so icons keep following the theme", () => {
+    const css = generateSkinCss("chatgpt");
+
+    expect(css).toContain("background-color: currentColor");
+    expect(css).toContain("mask: url(");
+    // Hiding the original is what stops the two glyphs stacking.
+    expect(css).toContain("display: none");
+  });
+
+  it("swaps every mapped icon, and only for app skins", () => {
+    const claude = generateSkinCss("claude");
+
+    for (const name of Object.keys(MATERIAL_ICONS)) {
+      expect(claude).toContain(`#pplx-icon-${name}"`);
+    }
+
+    expect(generateSkinCss("solarized")).not.toContain("pplx-icon-");
+  });
+
+  it("keeps the two icon sets in step", () => {
+    // A name in one set and not the other would leave that skin drawing a
+    // Tabler icon among its replacements, which reads worse than not swapping.
+    expect(Object.keys(MATERIAL_ICONS).sort()).toEqual(
+      Object.keys(PHOSPHOR_ICONS).sort(),
+    );
+  });
+
+  it("gives the two app skins different glyphs", () => {
+    expect(generateSkinCss("chatgpt")).not.toBe(generateSkinCss("claude"));
+    expect(PHOSPHOR_ICONS.copy).not.toBe(MATERIAL_ICONS.copy);
   });
 });

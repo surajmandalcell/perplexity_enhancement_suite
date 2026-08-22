@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { APP_CONFIG } from "@/app.config";
 import Logo from "@/components/icons/Logo";
 
@@ -16,6 +18,20 @@ export const PROJECT = {
   upstreamAuthor: "pnd280",
   upstreamUrl: "https://github.com/pnd280/complexity",
 } as const;
+
+/** Icon sets the app skins draw from. Both are permissive; both want naming. */
+const ICON_LICENCES = [
+  {
+    name: "Phosphor Icons",
+    licence: "MIT",
+    url: "https://github.com/phosphor-icons/core",
+  },
+  {
+    name: "Material Symbols",
+    licence: "Apache-2.0",
+    url: "https://github.com/google/material-design-icons",
+  },
+] as const;
 
 export default function Credits() {
   return (
@@ -66,6 +82,25 @@ export default function Credits() {
         , originally written by {PROJECT.upstreamAuthor} and its contributors,
         who did the hard part. Source code stays under the MPL-2.0. Neither
         project is affiliated with Perplexity AI.
+      </p>
+
+      <p className="x:text-xs x:leading-relaxed x:text-muted-foreground">
+        The ChatGPT and Claude skins redraw the page icons using{" "}
+        {ICON_LICENCES.map((icon, index) => (
+          <Fragment key={icon.name}>
+            {index > 0 && " and "}
+            <a
+              href={icon.url}
+              target="_blank"
+              rel="noreferrer"
+              className="x:underline x:underline-offset-2 x:hover:text-foreground"
+            >
+              {icon.name}
+            </a>{" "}
+            ({icon.licence})
+          </Fragment>
+        ))}
+        .
       </p>
     </div>
   );

@@ -2,6 +2,10 @@ import dedent from "dedent";
 
 import appChromeCss from "@/entrypoints/core-plugins/custom-themes/themes/assets/skins/_app-chrome.css?inline";
 import skinBaseCss from "@/entrypoints/core-plugins/custom-themes/themes/assets/skins/_skin-base.css?inline";
+import {
+  SKIN_ICON_SETS,
+  type SkinIconSet,
+} from "@/entrypoints/core-plugins/custom-themes/themes/skin-icons";
 
 export type SkinId =
   | "none"
@@ -109,6 +113,11 @@ export type Skin = {
   palette?: SkinPalette;
   /** Colour overrides for dark. Structure is inherited from `palette`. */
   darkPalette?: SkinDarkPalette;
+  /**
+   * Replacement glyphs for Perplexity's own icons. Only app skins set one:
+   * a palette has no business changing what the buttons look like.
+   */
+  iconSet?: SkinIconSet;
   /** Structural traits that no token can express. */
   extraCss?: string;
 };
@@ -140,6 +149,7 @@ export const SKINS: Skin[] = [
     description: "Near-white, hairlines, a grey bubble for your turn",
     swatch: ["#fcfcfc", "#0d0d0d"],
     scheme: "light",
+    iconSet: "phosphor",
     palette: {
       // Read off chatgpt.com's own custom properties in both schemes, not
       // sampled from a screenshot.
@@ -193,6 +203,7 @@ export const SKINS: Skin[] = [
     description: "Warm paper, terracotta accent, answers set in a serif",
     swatch: ["#faf9f5", "#d97757"],
     scheme: "light",
+    iconSet: "material",
     palette: {
       ground: "#faf9f5",
       raised: "#ffffff",
@@ -650,6 +661,46 @@ function generatePaletteCss(p: SkinPalette): string {
   `;
 }
 
+
+/**
+ * Swaps Perplexity's icons for the target app's.
+ *
+ * Perplexity draws every icon from an inline SVG sprite of 649 Tabler symbols,
+ * referenced as `<use href="#pplx-icon-NAME">`. Verified on a live thread, and
+ * it is the only stable hook the page offers: the buttons around these icons
+ * carry no aria-label, no data-testid and nothing but generated utility
+ * classes.
+ *
+ * The symbol is hidden and the replacement is masked over the same box. A mask
+ * rather than a background image because the glyph then paints in
+ * `currentColor`, so it keeps following the theme, the hover state and the
+ * disabled state exactly as the original did. `mask-size: contain` means the
+ * one rule covers every size Perplexity renders the icon at, 13px to 20px.
+ */
+function generateIconCss(scope: string, set: SkinIconSet): string {
+  const icons = SKIN_ICON_SETS[set];
+
+  return Object.entries(icons)
+    .map(([name, uri]) => {
+      // `*|href`, not `href`. 79 of the 80 `<use>` elements on a thread carry
+      // the attribute in the XLink namespace, so a plain `[href=...]` matches
+      // exactly one icon on the page and looks, from the code, like it works.
+      const target = `${scope} svg:has(> use[*|href="#pplx-icon-${name}"])`;
+
+      return dedent`
+        ${target} > use {
+          display: none;
+        }
+
+        ${target} {
+          background-color: currentColor;
+          mask: url("${uri}") center / contain no-repeat;
+        }
+      `;
+    })
+    .join("\n");
+}
+
 export function generateSkinCss(id: string): string {
   const skin = getSkin(id);
 
@@ -673,6 +724,7 @@ export function generateSkinCss(id: string): string {
     // Only an app skin moves and removes things. A colour skin that hid the
     // Answer/Links tabs would be taking away a feature to change a palette.
     skin.kind === "app" ? `${scope} {\n${appChromeCss}\n}` : "",
+    skin.iconSet ? generateIconCss(scope, skin.iconSet) : "",
     skin.extraCss ? `${scope} {\n${skin.extraCss}\n}` : "",
   ]
     .filter(Boolean)
