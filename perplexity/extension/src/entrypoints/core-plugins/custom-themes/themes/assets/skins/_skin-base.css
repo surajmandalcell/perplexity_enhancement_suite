@@ -16,7 +16,11 @@
  *   .grow.block                              composer slot, 640px on home
  *   .grow.block > div > div:not([data-type]) composer shell, radius 16px
  *   #ask-input                               the input itself
+ *   [data-renderer="lm"]                     the answer body, a .prose element
  *   --pplx-sans / --pplx-mono                the font hooks Perplexity reads
+ *
+ * `div[id*="markdown-content-"]` used to name the answer and now matches
+ * nothing on a live thread, which is why the answer's type never changed.
  * .max-w-threadContentWidth only exists on a thread page, so the column rule
  * is a no-op elsewhere by design.
  */
@@ -55,7 +59,7 @@ body[data-cplx-skin] {
 
   /* The assistant's turn stays flat and full width. */
   [data-cplx-component="message-block"] [data-cplx-component="answer"],
-  div[id*="markdown-content-"] {
+  [data-renderer="lm"] {
     background: transparent !important;
   }
 
@@ -93,8 +97,8 @@ body[data-cplx-skin] {
    * does; leaving this to the page font loses the single most recognisable
    * thing about that layout.
    */
-  div[id*="markdown-content-"] {
-    font-family: var(--skin-answer-family, var(--pplx-sans));
+  [data-renderer="lm"] {
+    font-family: var(--pplx-answer, var(--pplx-sans));
     font-size: var(--skin-answer-size, 16px);
     line-height: var(--skin-answer-leading, 1.65);
   }

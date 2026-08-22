@@ -41,8 +41,11 @@ export const DOM_SELECTORS = {
       STICKY_HEADER: ".h-headerHeight.fixed.z-10",
       SOURCES: String.raw`.gap-sm.grid.grid-cols-4.md\:px-0`,
       CONTENT_WRAPPER: "[role=tabpanel] .flex.flex-col > .bg-base + div", // ref QUERY_WRAPPER ⬆️
-      ANSWER: "div[id*='markdown-content-']",
-      ANSWER_TEXT_CONTENT: ".prose.text-pretty",
+      // Verified on a live thread. The previous pair,
+      // `div[id*='markdown-content-']` and `.prose.text-pretty`, both match
+      // nothing: the answer is now a .prose element carrying data-renderer.
+      ANSWER: '[data-renderer="lm"]',
+      ANSWER_TEXT_CONTENT: '[data-renderer="lm"]',
       /** The footer of the message (share, rewrite, model name, etc.) */
       FOOTER:
         ".gap-y-sm.flex.flex-col > .flex.items-center.justify-between:has(>:nth-child(2))",
