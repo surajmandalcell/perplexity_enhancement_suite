@@ -21,6 +21,8 @@ export default function MobilePluginSections() {
 
   const filteredPluginsByCat = useFilteredPluginCategories({
     filteredPluginIds,
+    dedupe: true,
+    preferCategories: filters.categories,
   });
 
   const categories = Object.keys(filteredPluginsByCat);

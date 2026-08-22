@@ -42,6 +42,11 @@ const MAP = {
   "dots": ["dots-three", "more_horiz"],
   "dots-vertical": ["dots-three-vertical", "more_vert"],
   "plus": ["plus", "add"],
+  // Perplexity's own "custom-" names, which are Tabler shapes under a local
+  // alias. Leaving them out left a Tabler glyph sitting between replaced ones,
+  // which reads worse than not swapping at all.
+  "custom-plus-large": ["plus", "add"],
+  "custom-computer": ["monitor", "computer"],
   "search": ["magnifying-glass", "search"],
   "arrow-up": ["arrow-up", "arrow_upward"],
   "arrow-narrow-up": ["arrow-up", "arrow_upward"],

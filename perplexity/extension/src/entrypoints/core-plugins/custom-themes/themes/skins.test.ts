@@ -35,7 +35,7 @@ describe("skins", () => {
     // Repainting these repaints surfaces no selector here names. Missing one
     // is how a skin ends up with the previous theme's text colour showing
     // through, which reads as a bug rather than a mismatch.
-    const required = [
+    const colour = [
       "--bg-base",
       "--bg-raised",
       "--surface-underlay",
@@ -44,6 +44,11 @@ describe("skins", () => {
       "--accent-fg-primary",
       "--border-soft",
       "--border-medium",
+    ];
+
+    // Geometry belongs to app skins alone. A palette that also set these was
+    // moving the page, which is the one thing a palette must not do.
+    const geometry = [
       "--thread-content-width",
       "--pplx-sans",
       "--pplx-mono",
@@ -55,8 +60,19 @@ describe("skins", () => {
 
     for (const skin of SKINS.filter((s) => s.palette != null)) {
       const css = generateSkinCss(skin.id);
-      for (const token of required) {
+
+      for (const token of colour) {
         expect(css, `${skin.id} is missing ${token}`).toContain(`${token}:`);
+      }
+
+      for (const token of geometry) {
+        if (skin.kind === "app") {
+          expect(css, `${skin.id} is missing ${token}`).toContain(`${token}:`);
+        } else {
+          expect(css, `${skin.id} should not set ${token}`).not.toContain(
+            `${token}:`,
+          );
+        }
       }
     }
   });
@@ -209,5 +225,37 @@ describe("skins", () => {
   it("gives the two app skins different glyphs", () => {
     expect(generateSkinCss("chatgpt")).not.toBe(generateSkinCss("claude"));
     expect(PHOSPHOR_ICONS.copy).not.toBe(MATERIAL_ICONS.copy);
+  });
+
+  it("lets a colour skin repaint and nothing else", () => {
+    // The whole point of the split. Solarized used to narrow the answer
+    // column and reshape the composer, because a palette was writing
+    // --thread-content-width and the --skin-* geometry set.
+    const css = generateSkinCss("solarized");
+
+    for (const moved of [
+      "--thread-content-width",
+      "--skin-composer-radius",
+      "--skin-user-bubble",
+      "--skin-sidebar-width",
+      "--skin-turn-gap",
+      "--pplx-sans",
+      "--pplx-answer",
+      "font-size:",
+      "max-width",
+    ]) {
+      expect(css).not.toContain(moved);
+    }
+
+    expect(css).toContain("--bg-base:");
+    expect(css).toContain("--accent-bg-strong:");
+  });
+
+  it("gives an app skin the geometry a colour skin is denied", () => {
+    const css = generateSkinCss("chatgpt");
+
+    expect(css).toContain("--thread-content-width:");
+    expect(css).toContain("--skin-composer-radius:");
+    expect(css).toContain("--pplx-answer:");
   });
 });

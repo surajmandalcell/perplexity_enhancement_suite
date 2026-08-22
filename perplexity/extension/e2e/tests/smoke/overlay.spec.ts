@@ -92,6 +92,23 @@ test.describe("Settings overlay", () => {
     await overlay.navigateTo("Plugins");
   });
 
+  test("shows each plugin once, not once per category", async ({
+    overlay,
+    page,
+  }) => {
+    await overlay.open();
+    await overlay.navigateTo("Plugins");
+
+    const names = await page
+      .locator("[data-cplx-settings-overlay] article[data-enabled] h3")
+      .allTextContents();
+
+    expect(names.length).toBeGreaterThan(5);
+    // Featured plugins are also declared under a utility heading, so before
+    // the buckets deduped, the same card rendered twice on one screen.
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   test("narrows to one category from the filter chips", async ({
     overlay,
     page,

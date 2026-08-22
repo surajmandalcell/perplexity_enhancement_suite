@@ -116,3 +116,50 @@
 .group\/sidebar [role="button"] {
   border-radius: var(--skin-nav-radius, 8px);
 }
+
+/* ---- Composer controls ----
+ *
+ * Perplexity puts a tool group in the composer: a Search pill, a Computer
+ * pill, a project picker and a voice-mode button, with a sliding indicator
+ * animating behind the pills. ChatGPT has none of that; its tools live behind
+ * the plus button, and the row is [+] on the left, [model] [mic] [send] on the
+ * right. Claude is the same shape.
+ *
+ * Every hook here is an icon symbol id, because these buttons carry no
+ * aria-label and no data-testid, only generated class names.
+ *
+ * A NOTE ON :has(). It cannot be nested inside another :has() — that is
+ * invalid and drops the entire rule with no warning, which is how the first
+ * three attempts at this "worked" while changing nothing. Match the icon
+ * directly rather than reaching through the button.
+ */
+
+/* The tool group, and the sliding indicator inside it. Selecting every
+   ancestor that holds the Search icon but not the plus icon lands on the
+   group and its wrappers, and never on the row the plus button shares. */
+[data-ask-input-container="true"]
+  div:has(use[*|href="#pplx-icon-search"]):not(
+    :has(use[*|href="#pplx-icon-custom-plus-large"])
+  ) {
+  display: none !important;
+}
+
+[data-ask-input-container="true"] button:has(use[*|href="#pplx-icon-folder-plus"]),
+[data-ask-input-container="true"] button:has(use[*|href="#pplx-icon-custom-perplexity-v2v"]) {
+  display: none !important;
+}
+
+/* ---- Motion ----
+ *
+ * The two apps do not move the same way, and the page's own timings belong to
+ * neither. One duration and one curve, applied where the page actually
+ * animates, is enough to change the character without fighting every
+ * component for control of its own transition.
+ */
+[data-ask-input-container="true"],
+[data-ask-input-container="true"] button,
+.group\/sidebar a,
+.group\/sidebar [role="button"] {
+  transition-duration: var(--skin-motion-duration, 150ms) !important;
+  transition-timing-function: var(--skin-motion-ease, ease) !important;
+}

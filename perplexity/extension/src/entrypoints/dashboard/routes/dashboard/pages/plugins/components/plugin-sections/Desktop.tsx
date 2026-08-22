@@ -19,6 +19,8 @@ export default function DesktopPluginSections() {
 
   const allPluginsByCat = useFilteredPluginCategories({
     filteredPluginIds,
+    dedupe: true,
+    preferCategories: filters.categories,
   });
 
   // A plugin can sit in several categories, so filtering to one still leaves

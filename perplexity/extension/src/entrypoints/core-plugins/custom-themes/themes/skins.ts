@@ -77,6 +77,9 @@ export type SkinPalette = {
   navRadius?: string;
   /** Answers set in a serif is the single most recognisable Claude trait. */
   answerFamily?: "sans" | "serif";
+  /** How the page moves. Neither app uses Perplexity's own timings. */
+  motionDuration?: string;
+  motionEase?: string;
   /** Answer body size and leading, which set the whole reading rhythm. */
   answerSize?: string;
   answerLeading?: string;
@@ -155,7 +158,9 @@ export const SKINS: Skin[] = [
       // sampled from a screenshot.
       ground: "#fcfcfc",
       raised: "#ffffff",
-      underlay: "#f9f9f9",
+      // The sidebar shares the page ground; a 1px hairline is the only thing
+      // separating them. Tinting it reads as an older ChatGPT build.
+      underlay: "#fcfcfc",
       text: "#0d0d0d",
       accent: "#2964aa",
       // Links are blue, the send button is near-black. One accent could not
@@ -167,8 +172,9 @@ export const SKINS: Skin[] = [
       column: "768px",
       composerRadius: "28px",
       composerBg: "#ffffff",
-      composerShadow: "0 2px 6px rgb(0 0 0 / 0.05)",
-      composerRing: "0 0 0 1px rgb(0 0 0 / 0.1)",
+      composerShadow:
+        "0 2px 8px 0 rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024)",
+      composerRing: "0 0 0 1px rgb(0 0 0 / 0.04)",
       composerPadding: "14px 18px",
       userBubble: "#e9e9e980",
       userPadding: "10px 16px",
@@ -177,22 +183,29 @@ export const SKINS: Skin[] = [
       // Chrome-only. ChatGPT's bubble is a squircle, and at 22px the
       // difference from a plain arc is visible.
       userCornerShape: "superellipse(0.98)",
-      turnGap: "16px",
+      // ChatGPT sets no turn margins at all: the rhythm comes from 48px of
+      // wrapper padding plus an action row that reserves 40-46px whether or
+      // not the buttons are showing. 48px is what that adds up to on screen.
+      turnGap: "48px",
       sidebarWidth: "260px",
-      navRadius: "8px",
-      answerLeading: "1.75",
+      navRadius: "10px",
+      answerSize: "16px",
+      answerLeading: "1.625",
+      motionDuration: "100ms",
+      motionEase: "cubic-bezier(0.4, 0, 0.2, 1)",
     },
     darkPalette: {
       ground: "#000000",
       raised: "#2f2f2f",
-      underlay: "#181818",
+      underlay: "#000000",
       text: "#ffffff",
       accent: "#7ab7ff",
       accentFill: "#ffffff",
       ink: "#ffffff",
       composerBg: "#212121",
       composerShadow: "none",
-      composerRing: "0 0 0 1px rgb(255 255 255 / 0.15)",
+      // Dark composer carries an inset hairline and no outer glow at all.
+      composerRing: "inset 0 0 0 1px rgb(255 255 255 / 0.2)",
       userBubble: "#323232d9",
     },
   },
@@ -205,10 +218,12 @@ export const SKINS: Skin[] = [
     scheme: "light",
     iconSet: "material",
     palette: {
-      ground: "#faf9f5",
+      // #faf9f5 is a legacy marketing token the chat shell no longer reads.
+      // The shell is #fcfcfb, and the warmth lives in the mid ramp.
+      ground: "#fcfcfb",
       raised: "#ffffff",
-      underlay: "#f0eee6",
-      text: "#141413",
+      underlay: "#fbfbf9",
+      text: "#0b0b0b",
       accent: "#d97757",
       ink: "#141413",
       sans: 'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -229,14 +244,16 @@ export const SKINS: Skin[] = [
       sidebarWidth: "260px",
       answerFamily: "serif",
       answerLeading: "1.75",
+      motionDuration: "220ms",
+      motionEase: "cubic-bezier(0.32, 0.72, 0, 1)",
     },
     darkPalette: {
       // Measured on claude.ai in dark: the page is #151515 and every raised
       // surface, composer included, is #20201f.
       ground: "#151515",
       raised: "#20201f",
-      underlay: "#121211",
-      text: "#f5f4ef",
+      underlay: "#111111",
+      text: "#f0efec",
       accent: "#d97757",
       ink: "#ffffff",
       composerBg: "#20201f",
@@ -576,7 +593,15 @@ function alpha(color: string, value: number) {
   return `rgb(from ${color} r g b / ${value})`;
 }
 
-function generatePaletteCss(p: SkinPalette): string {
+/**
+ * Colour, and nothing else.
+ *
+ * This is everything a "colour" skin is allowed to emit. It repaints; it must
+ * not move anything. Geometry used to live in here too, which is why picking
+ * Solarized quietly narrowed the answer column and reshaped the composer: a
+ * palette was rewriting --thread-content-width.
+ */
+function generateColourCss(p: SkinPalette): string {
   return dedent`
     /* Grounds and surfaces. */
     --bg-base: ${p.ground};
@@ -600,9 +625,8 @@ function generatePaletteCss(p: SkinPalette): string {
     /*
      * Every accent token, not just the foreground one. Perplexity fills its
      * primary buttons from --accent-bg-strong and tints selections from
-     * --accent-bg-selection; leaving those alone left the submit button and
-     * every active state in Perplexity's teal no matter what the skin said,
-     * which is most of why a skin used to read as "same page, new colours".
+     * --accent-bg-selection; leaving those alone left the submit button in
+     * Perplexity's teal no matter what the skin said.
      */
     --accent-fg-primary: ${p.accent};
     --accent-fg-secondary: ${alpha(p.accent, 0.65)};
@@ -622,20 +646,28 @@ function generatePaletteCss(p: SkinPalette): string {
     --border-heavy: ${p.text};
     --border-inverse: ${p.ground};
 
+    background: ${p.ground};
+    color: ${p.text};
+  `;
+}
+
+/**
+ * Measure, type and shape. App skins only.
+ *
+ * Everything here moves something on the page, so a colour skin never sees it.
+ * --pplx-answer is the hook the answer body reads; --pplx-serif alone does
+ * nothing for a reader who has the sans answer font selected.
+ */
+function generateGeometryCss(p: SkinPalette): string {
+  return dedent`
     --thread-content-width: ${p.column};
 
-    /*
-     * --pplx-answer is the hook the answer body actually reads; --pplx-serif
-     * alone does nothing when the reader has the sans answer font selected.
-     * Setting all four means the skin decides the reading face rather than
-     * the user's Perplexity preference.
-     */
     --pplx-sans: ${p.sans};
     --pplx-mono: ${p.mono};
     --pplx-serif: ${p.serif ?? p.sans};
     --pplx-answer: ${p.answerFamily === "serif" ? (p.serif ?? "ui-serif, Georgia, serif") : p.sans};
 
-    /* Consumed by _skin-base.css. */
+    /* Consumed by _skin-base.css and _app-chrome.css. */
     --skin-composer-radius: ${p.composerRadius};
     --skin-composer-bg: ${p.composerBg ?? p.raised};
     --skin-composer-shadow: ${p.composerShadow ?? "none"};
@@ -654,13 +686,11 @@ function generatePaletteCss(p: SkinPalette): string {
     --skin-nav-radius: ${p.navRadius ?? "8px"};
     --skin-answer-size: ${p.answerSize ?? "16px"};
     --skin-answer-leading: ${p.answerLeading ?? "1.65"};
-
-    background: ${p.ground};
-    color: ${p.text};
+    --skin-motion-duration: ${p.motionDuration ?? "150ms"};
+    --skin-motion-ease: ${p.motionEase ?? "ease"};
     ${p.baseFontSize ? `font-size: ${p.baseFontSize};` : ""}
   `;
 }
-
 
 /**
  * Swaps Perplexity's icons for the target app's.
@@ -717,13 +747,17 @@ export function generateSkinCss(id: string): string {
     ? { ...skin.palette, ...skin.darkPalette }
     : null;
 
+  const isApp = skin.kind === "app";
+
   return [
-    skinBaseCss,
-    `${scope} {\n${generatePaletteCss(skin.palette)}\n}`,
-    dark ? `${darkScope} {\n${generatePaletteCss(dark)}\n}` : "",
+    // The base only ever drives geometry, so a colour skin must not load it.
+    isApp ? skinBaseCss : "",
+    `${scope} {\n${generateColourCss(skin.palette)}\n}`,
+    dark ? `${darkScope} {\n${generateColourCss(dark)}\n}` : "",
+    isApp ? `${scope} {\n${generateGeometryCss(skin.palette)}\n}` : "",
     // Only an app skin moves and removes things. A colour skin that hid the
     // Answer/Links tabs would be taking away a feature to change a palette.
-    skin.kind === "app" ? `${scope} {\n${appChromeCss}\n}` : "",
+    isApp ? `${scope} {\n${appChromeCss}\n}` : "",
     skin.iconSet ? generateIconCss(scope, skin.iconSet) : "",
     skin.extraCss ? `${scope} {\n${skin.extraCss}\n}` : "",
   ]
